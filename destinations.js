@@ -4240,7 +4240,7 @@ const PHATTHALUNG_DATA = {
           "descriptionEn": "There are both rooms and pool villas. Suitable for families or groups of friends, convenient travel, close to main tourist attractions (650 - 1500 baht)"
         },
         {
-          "id": 3,
+          "id": 4,
           "name": "ภูกันต์ รีสอร์ท",
           "rating": 4.7,
           "price": "฿฿",
@@ -5548,38 +5548,9 @@ const PHATTHALUNG_DATA = {
             "lat": 8.0591,
             "lng": 100.4276
           },
-          "nameEn": "Little sea",
+          "nameEn": "Thale Noi",
           "tagEn": "Wetlands & Waterfowl",
           "descriptionEn": "Famous tourist attractions in Phatthalung It is a large wetland and a habitat for many waterfowl. Suitable for watching the sunrise, admiring the red lotus, and taking beautiful nature photos all year round."
-        },
-        {
-          "price": "ฟรี",
-          "tag": "จุดถ่ายรูป & ธรรมชาติ",
-          "description": "แกรนด์แคนยอนพัทลุง จุดถ่ายรูปสวยที่เกิดจากบ่อดินเก่า กลายเป็นแอ่งน้ำสีเขียวมรกต เหมาะสำหรับถ่ายภาพแนวธรรมชาติและวิวมุมสูง",
-          "image": "",
-          "hours": "07:00 - 18:00",
-          "tags": [
-            "nature",
-            "photography",
-            "cafe",
-            "จุดถ่ายรูป",
-            "ธรรมชาติ"
-          ],
-          "budgetLevel": "low",
-          "suitableFor": [
-            "solo",
-            "couple",
-            "family"
-          ],
-          "duration": 3,
-          "nearbyRestaurants": [],
-          "nearbyHotels": [],
-          "coordinates": {
-            "lat": 8.068,
-            "lng": 100.4586
-          },
-          "tagEn": "Photo spot & nature",
-          "descriptionEn": "Grand Canyon Phatthalung A beautiful photo spot created from an old clay pond. It turned into an emerald green puddle. Suitable for taking photos of nature and bird's-eye view."
         },
         {
           "id": 3,
@@ -6266,119 +6237,6 @@ const PHATTHALUNG_DATA = {
       ]
     }
   },
-  "defaultPlaces": {
-    "restaurants": [
-      {
-        "id": 1,
-        "name": "ร้านอาหารพื้นเมือง",
-        "rating": 4.4,
-        "price": "฿",
-        "tag": "อาหารพื้นเมือง",
-        "description": "รสชาติอาหารใต้แท้ๆ ที่สืบสานสูตรโบราณมาหลายชั่วคน",
-        "image": "",
-        "hours": "10:00 - 21:00",
-        "nameEn": "local restaurant",
-        "tagEn": "local food",
-        "descriptionEn": "Authentic taste of southern food ที่สืบสานสูตรโบราณมาหลายชั่วคน"
-      },
-      {
-        "id": 2,
-        "name": "คาเฟ่ริมน้ำ",
-        "rating": 4.5,
-        "price": "฿฿",
-        "tag": "คาเฟ่",
-        "description": "กาแฟสดจากไร่กาแฟท้องถิ่น บรรยากาศเงียบสงบริมน้ำ",
-        "image": "",
-        "hours": "08:00 - 18:00",
-        "nameEn": "Waterside cafe",
-        "tagEn": "cafe",
-        "descriptionEn": "Fresh coffee from local coffee farms Quiet atmosphere by the water"
-      },
-      {
-        "id": 3,
-        "name": "ตลาดเช้าชุมชน",
-        "rating": 4.3,
-        "price": "฿",
-        "tag": "ตลาดเช้า",
-        "description": "ขนมพื้นบ้าน อาหารเช้า ผักสดจากสวน บรรยากาศชุมชนแท้ๆ",
-        "image": "",
-        "hours": "06:00 - 11:00",
-        "nameEn": "Community morning market",
-        "tagEn": "morning market",
-        "descriptionEn": "Local snacks, breakfast, fresh vegetables from the garden, authentic community atmosphere."
-      }
-    ],
-    "attractions": [
-      {
-        "id": 1,
-        "name": "วัดประจำอำเภอ",
-        "rating": 4.6,
-        "price": "ฟรี",
-        "tag": "วัดวาอาราม",
-        "description": "วัดเก่าแก่ที่มีสถาปัตยกรรมภาคใต้อันงดงาม ศิลปกรรมล้ำค่า",
-        "image": "",
-        "hours": "06:00 - 18:00",
-        "nameEn": "District temple",
-        "tagEn": "monastery",
-        "descriptionEn": "An old temple with beautiful southern architecture. priceless art"
-      },
-      {
-        "id": 2,
-        "name": "จุดชมวิวธรรมชาติ",
-        "rating": 4.7,
-        "price": "ฟรี",
-        "tag": "ธรรมชาติ",
-        "description": "ทิวทัศน์ที่สวยงามของภูเขาและทุ่งนา วิวพระอาทิตย์ตกที่น่าประทับใจ",
-        "image": "",
-        "hours": "ตลอด 24 ชั่วโมง",
-        "nameEn": "natural view point",
-        "tagEn": "nature",
-        "descriptionEn": "Beautiful views of mountains and rice fields. Impressive sunset view"
-      },
-      {
-        "id": 3,
-        "name": "ตลาดวัฒนธรรมท้องถิ่น",
-        "rating": 4.4,
-        "price": "ฟรี",
-        "tag": "ตลาด",
-        "description": "สินค้าพื้นเมือง งานหัตถกรรม ของฝาก และอาหารท้องถิ่น",
-        "image": "",
-        "hours": "17:00 - 22:00 (วันเสาร์)",
-        "nameEn": "local culture market",
-        "tagEn": "market",
-        "descriptionEn": "Local products, handicrafts, souvenirs and local food."
-      }
-    ],
-    "accommodations": [
-      {
-        "id": 1,
-        "name": "โฮมสเตย์ชุมชน",
-        "rating": 4.5,
-        "price": "฿",
-        "tag": "โฮมสเตย์",
-        "description": "ที่พักแบบพื้นบ้านแท้ๆ อาหารเช้าโฮมเมด ประสบการณ์วิถีชีวิตท้องถิ่น",
-        "image": "",
-        "hours": "Check-in 14:00",
-        "nameEn": "Community homestay",
-        "tagEn": "Homestay",
-        "descriptionEn": "Authentic local style accommodation homemade breakfast Local lifestyle experience"
-      },
-      {
-        "id": 2,
-        "name": "รีสอร์ทธรรมชาติ",
-        "rating": 4.6,
-        "price": "฿฿",
-        "tag": "รีสอร์ท",
-        "description": "บังกะโลท่ามกลางธรรมชาติ สระว่ายน้ำ สปา บรรยากาศผ่อนคลาย",
-        "image": "",
-        "hours": "Check-in 14:00",
-        "nameEn": "nature resort",
-        "tagEn": "Resort",
-        "descriptionEn": "Bungalows surrounded by nature, swimming pool, spa, relaxing atmosphere."
-      }
-    ]
-  },
-
   getPlaces(districtId, categoryId) {
     if (!this.places[districtId] || !this.places[districtId][categoryId]) {
       return [];

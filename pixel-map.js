@@ -860,7 +860,6 @@
     focus.originTile = originTile;
 
     var app = document.getElementById('app');
-    if (app) app.setAttribute('aria-hidden', 'true');
     var map = document.getElementById('pixelMap');
     if (map) map.classList.add('is-dimmed');
     document.body.style.overflow = 'hidden';
@@ -872,6 +871,7 @@
 
     var first = el.querySelector('.px-focus__close');
     if (first) first.focus({ preventScroll: true });
+    if (app) { app.inert = true; app.setAttribute('aria-hidden', 'true'); }
 
     // language switches while open must not close the dialog
     if (!focus.langObserver && window.MutationObserver) {
@@ -889,8 +889,9 @@
 
     function cleanup() {
       if (el.parentNode) el.parentNode.removeChild(el);
+      if (focus.el !== el) return;
       var app = document.getElementById('app');
-      if (app) app.removeAttribute('aria-hidden');
+      if (app) { app.inert = false; app.removeAttribute('aria-hidden'); }
       var map = document.getElementById('pixelMap');
       if (map) map.classList.remove('is-dimmed');
       document.body.style.overflow = '';

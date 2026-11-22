@@ -1,0 +1,34 @@
+# ── Dependencies ─────────────────────────────────────────────────────
+node_modules/
+
+# ── Build output / deploy copies ─────────────────────────────────────
+# The Vercel package is generated from source; it is never a git artifact.
+/nolatalung-deploy/
+dist/
+build/
+
+# ── Generated / temporary helper scripts ─────────────────────────────
+# One-off patch & debug scripts plus multi-hundred-KB data dumps that were
+# committed by accident. Keep real tools (deploy.js, qa-ux-check.js, map3d-polygon.js).
+scripts/temp_script*.js
+scripts/data_temp*.js
+scripts/data_dump.json
+
+# ── OS & editor junk ─────────────────────────────────────────────────
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~
+
+# ── Logs ─────────────────────────────────────────────────────────────
+*.log
+
+# ── Local env / secrets (none today — keep it that way) ──────────────
+.env
+.env.*
+!.env.example
+
+# ── Large media: intentionally NOT ignored ───────────────────────────
+# The tourism audio (7 narration tracks + 1 background score) and all image
+# assets are part of the product and live at the repo root on purpose.

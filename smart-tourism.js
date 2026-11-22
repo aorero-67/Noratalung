@@ -1,5 +1,5 @@
 /**
- * Smart Tourism - mock AI engine, route planner, map district panel
+ * Smart Tourism - rule-based itinerary, route planner, map district panel
  */
 (function () {
   'use strict';
@@ -36,7 +36,7 @@
       saveRoute: 'บันทึกเส้นทาง',
       routeSaved: 'บันทึกเส้นทางแล้ว',
       routeSaveFailed: 'บันทึกเส้นทางไม่สำเร็จ',
-      startFromAccommodation: 'ออกจากที่พัก - เดินทางประมาณ 20 นาที',
+      startFromAccommodation: 'จุดเริ่มต้นที่แนะนำ',
       nextStopNear: 'ตรวจสอบเวลาเดินทางก่อนออกเดินทาง',
       nextStopFar: 'ตรวจสอบเวลาเดินทางก่อนออกเดินทาง',
       days: 'วัน', stops: 'จุดแวะ', districts: 'อำเภอ', perPerson: 'บาท/คน',
@@ -128,7 +128,7 @@
       saveRoute: 'Save Route',
       routeSaved: 'Route saved',
       routeSaveFailed: 'Could not save route',
-      startFromAccommodation: 'Leave the hotel - about 20 min drive',
+      startFromAccommodation: 'Suggested first stop',
       nextStopNear: 'Check travel time before leaving',
       nextStopFar: 'Check travel time before leaving',
       days: 'days', stops: 'stops', districts: 'districts', perPerson: 'baht/person',
@@ -344,7 +344,7 @@
     prefs.budgetRange = opts.budgetRange || 'medium';
     prefs.travelType = opts.travelType || 'solo';
     prefs.days = opts.days || 1;
-    if (opts.budget > 0) prefs.budget = opts.budget;
+    prefs.budget = opts.budget > 0 ? opts.budget : null;
     prefs.transportMode = opts.transportMode || 'car';
     if (opts.travelType === 'couple') prefs.couple = true;
     if (opts.travelType === 'family') prefs.family = true;
@@ -479,9 +479,7 @@
     return tr('dayTheme_default');
   }
 
-  const TIME_SLOTS = ['08:30', '10:30', '12:30', '14:30', '16:30', '18:00'];
-
-  function getDistance(p1, p2) {
+  function proximityScore(p1, p2) {
     const a = window.TourismMap?.reference(p1)?.point;
     const b = window.TourismMap?.reference(p2)?.point;
     if (!a || !b) return p1.districtId === p2.districtId ? 0.05 : 999;
@@ -489,8 +487,10 @@
   }
 
   function formatTime(hoursFrom0830) {
-    const h = Math.floor(8.5 + hoursFrom0830);
-    const m = Math.floor(((8.5 + hoursFrom0830) % 1) * 60);
+    const minutes=Math.round((8.5+hoursFrom0830)*60);
+    if(!Number.isFinite(minutes)||minutes>=1440)return '—';
+    const h = Math.floor(minutes/60);
+    const m = minutes%60;
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
   }
 
@@ -516,10 +516,10 @@
       // Try to add up to 2-3 more places to the day
       while (unassigned.length > 0 && (currentHours < 8.5 || unassigned[0].requestedStop)) {
         // Find closest place
-        unassigned.sort((a, b) => Number(!!b.requestedStop) - Number(!!a.requestedStop) || getDistance(currentPlace, a) - getDistance(currentPlace, b));
+        unassigned.sort((a, b) => Number(!!b.requestedStop) - Number(!!a.requestedStop) || proximityScore(currentPlace, a) - proximityScore(currentPlace, b));
 
         const nextPlace = unassigned[0];
-        const dist = getDistance(currentPlace, nextPlace);
+        const dist = proximityScore(currentPlace, nextPlace);
         
         // If it's too far and we have more days left, save it for tomorrow
         if (!nextPlace.requestedStop && dist > 0.08 && dayCount > d + 1 && currentHours >= 4) break;
@@ -528,7 +528,7 @@
         dayStops.push({
           place: currentPlace,
           time: formatTime(currentHours),
-          transport: dist < 0.02 ? tr('nextStopNear') : tr('nextStopFar'),
+          transport: tr('nextStopNear'),
         });
         currentHours += (currentPlace.duration || 1.5) + 0.5;
         
@@ -565,7 +565,7 @@
     const budgetBtn = root.querySelector('[data-budget].is-active');
     const travelBtn = root.querySelector('[data-travel].is-active');
     const dateInp = root.querySelector('.planner-start-date');
-    const startDate = dateInp?.value ? new Date(dateInp.value + 'T00:00:00') : new Date();
+    const startDate = dateInp?.value ? new Date(dateInp.value + 'T00:00:00+07:00') : new Date();
     return {
       days: parseInt(daysBtn?.dataset.days || '1', 10),
       atmosphere: themeBtn?.dataset.theme || 'nature',
@@ -608,27 +608,12 @@
   }
 
   // â”€â”€â”€ Date helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  const EN_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const TH_DAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
-  const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-
   function formatDate(date) {
-    if (lang() === 'th') {
-      return `${TH_DAYS[date.getDay()]} ${date.getDate()} ${TH_MONTHS[date.getMonth()]} ${date.getFullYear() + 543}`;
-    }
-    return `${EN_DAYS[date.getDay()]} ${date.getDate()} ${EN_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+    return new Intl.DateTimeFormat(lang()==='th'?'th-TH':'en-GB',{timeZone:'Asia/Bangkok',weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(date);
   }
 
   function todayInputValue() {
-    const d = new Date();
-    return d.toISOString().slice(0, 10);
-  }
-
-  function getStartDateFromWizard(root) {
-    const inp = root.querySelector('.planner-start-date');
-    if (inp && inp.value) return new Date(inp.value + 'T00:00:00');
-    return new Date();
+    return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok'}).format(new Date());
   }
 
   function wizardControlsHTML(compact) {
@@ -680,21 +665,16 @@
   }
 
   function runWizardGenerate(root, options = {}) {
-    const { targetEl, districtFilter, delay = 900, onComplete } = options;
+    const { targetEl, districtFilter, onComplete } = options;
     const state = readWizardState(root);
-    const loading = `<div class="ai-thinking"><span>${lang() === 'th' ? 'กำลังสร้างเส้นทาง' : 'Building your route'}</span><div class="ai-thinking__dots"><span></span><span></span><span></span></div></div>`;
-    if (targetEl) targetEl.innerHTML = loading;
-
-    setTimeout(() => {
-      const route = TravelBrain.generate(state, state.days, districtFilter || null);
-      route.startDate = state.startDate || new Date();
-      if (targetEl) {
-        targetEl.innerHTML = renderRouteResult(route);
-        bindRouteActions(targetEl, route);
-      }
-      if (options.openDashboard !== false) TravelDashboard.open(route);
-      onComplete?.(route);
-    }, delay);
+    const route = TravelBrain.generate(state, state.days, districtFilter || null);
+    route.startDate = state.startDate || new Date();
+    if (targetEl) {
+      targetEl.innerHTML = renderRouteResult(route);
+      bindRouteActions(targetEl, route);
+    }
+    onComplete?.(route);
+    if (options.openDashboard !== false) TravelDashboard.open(route);
   }
 
   function estimateBudgetDetailed(places, days, prefs) {
@@ -821,22 +801,10 @@
     },
   };
 
-  /* ─── Image helpers ────────────────────────────────────────────────
-   * Many places have image:"" — never emit <img src=""> (it re-requests
-   * the document). Render a gradient tile instead.
-   * ---------------------------------------------------------------- */
-  function hasPhoto(place) {
-    return !!(place && place.image && String(place.image).trim());
-  }
-
-  const THUMB_PLACEHOLDER = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs><rect width="48" height="48" fill="url(#g)"/><path d="M12 32l8-9 5 6 4-4 7 7z" fill="#ffffff" opacity="0.85"/><circle cx="16" cy="15" r="3" fill="#ffffff" opacity="0.85"/></svg>'
-  );
-
   function thumbHTML(place, className = '', opts = {}) {
-    const cls = className ? className + ' ' : '';
-    const src = hasPhoto(place) ? place.image : THUMB_PLACEHOLDER;
-    return `<img class="${cls}thumb-img" src="${src}" alt="" loading="${opts.eager ? 'eager' : 'lazy'}" onerror="this.style.display='none'">`;
+    const media=window.DestinationMedia;
+    const id=media.key(place.districtId,place.categoryId,place.id);
+    return `<span class="${className} cinematic-itinerary-media">${media.markup(id,pname(place),catName(place.categoryId),{sizes:'160px',decorative:true,priority:opts.eager})}</span>`;
   }
 
   /* â”€â”€â”€ Route HTML renderer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -864,8 +832,7 @@
 
     const daysHtml = route.days
       .map((day, di) => {
-        const dayDate = new Date(startDate);
-        dayDate.setDate(startDate.getDate() + di);
+        const dayDate = new Date(startDate.getTime() + di * 86400000);
         const dateLabel = formatDate(dayDate);
 
         const stopsHtml = day.stops.map((stop, i) => {
@@ -1007,13 +974,13 @@
     const highlightsHtml = highlights
       .map(
         (p) => `
-      <article class="dash-highlight" data-place-id="${p.id}" data-district-id="${p.districtId}" data-category-id="${p.categoryId || 'attractions'}">
+      <a class="dash-highlight" href="${placeRouteKey(p)}">
         ${thumbHTML(p, 'dash-highlight__img')}
         <div>
           <div class="dash-highlight__name">${pname(p)}</div>
           <div class="dash-highlight__meta">${dname({ name: p.districtName, nameEn: p.districtNameEn })}</div>
         </div>
-      </article>`
+      </a>`
       )
       .join('');
 
@@ -1021,8 +988,7 @@
     const daysHtml = route.days
       .map(
         (day, di) => {
-          const dayDate = new Date(startDate);
-          dayDate.setDate(startDate.getDate() + di);
+          const dayDate = new Date(startDate.getTime() + di * 86400000);
           const dateLabel = formatDate(dayDate);
           return `
       <div class="dash-day">
@@ -1057,6 +1023,7 @@
     return `
       <div class="travel-dashboard__inner">
         <header class="travel-dashboard__hero">
+          <p class="catalog-kicker">4 / 4 · ${lang() === 'th' ? 'แผนเที่ยวของคุณ' : 'Your itinerary'}</p>
           <p>${lang() === 'th' ? 'แผนแนะนำจากกฎและข้อมูลในคู่มือ' : 'Rule-based itinerary using guide data'}</p>
           ${route.prefs.budget > 0 ? `<p>${lang() === 'th' ? 'งบที่ตั้งไว้' : 'Budget target'} ฿${route.prefs.budget.toLocaleString()} · ${route.budget > route.prefs.budget ? (lang() === 'th' ? 'ประมาณการเกินงบ' : 'Estimate exceeds target') : (lang() === 'th' ? 'ประมาณการอยู่ในงบ' : 'Estimate within target')}</p>` : ''}
           <h2 class="travel-dashboard__title">${route.title}</h2>
@@ -1093,6 +1060,7 @@
           </section>
           <section class="dash-panel dash-panel--wide">
             <h3 class="dash-panel__title">${tr('planTitle')}</h3>
+            <p>${lang()==='th'?'เวลาในตารางเป็นช่วงเวลาแนะนำตามเวลาไทย ยังไม่ได้คำนวณเวลาจากถนนหรือเวลาเปิดของสถานที่':'These are suggested times in Thailand. Road travel and opening hours have not been calculated.'}</p>
             ${daysHtml}
           </section>
         </div>
@@ -1217,11 +1185,8 @@
         window.TourismMap?.openItinerary(route);
       });
       body.querySelectorAll('.dash-highlight').forEach((el) => {
-        el.addEventListener('click', () => {
-          if (window.Router) {
-            this.close();
-            Router.navigate('place', el.dataset.districtId, el.dataset.categoryId, el.dataset.placeId);
-          }
+        el.addEventListener('click', (event) => {
+          if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) closeAllPanels();
         });
       });
       bindRouteStops(body);
@@ -1240,6 +1205,7 @@
       // Sync highlights but do NOT scroll the page behind the dashboard.
       syncRouteToMap(route, { scroll: false });
       focusFirst(this.el);
+      syncOverlayState();
     },
 
     // Re-render after a language switch without losing the route.
@@ -1252,11 +1218,11 @@
     },
     close() {
       this.el?.classList.remove('is-open');
-      this.el?.setAttribute('aria-hidden', 'true');
       if (!document.querySelector('.smart-panel.is-open')) {
         document.body.style.overflow = '';
       }
       restoreFocus();
+      syncOverlayState();
     },
   };
 
@@ -1313,7 +1279,9 @@
 
   function focusFirst(container) {
     if (!container) return;
-    const target = container.querySelector(FOCUSABLE);
+    container.inert=false;
+    container.setAttribute('aria-hidden','false');
+    const target = [...container.querySelectorAll(FOCUSABLE)].find(el=>el.getClientRects().length && !el.closest('[hidden]'));
     if (target) target.focus({ preventScroll: true });
   }
 
@@ -1321,7 +1289,13 @@
     const anyOpen = document.querySelector(
       '.travel-dashboard.is-open, .smart-panel.is-open, .map-district-panel.is-open'
     );
-    if (anyOpen) return;
+    if (anyOpen) {
+      const next=topOverlay();
+      if(!next.contains(document.activeElement))focusFirst(next);
+      return;
+    }
+    const app=document.getElementById('app');
+    if(app&&!document.querySelector('.px-focus'))app.inert=false;
     const target =
       focusBeforeOverlay && document.body.contains(focusBeforeOverlay)
         ? focusBeforeOverlay
@@ -1337,6 +1311,15 @@
     if (panel) return panel;
     const mapPanel = document.querySelector('.map-district-panel.is-open');
     return mapPanel || null;
+  }
+  function syncOverlayState(){
+    const active=topOverlay();
+    const app=document.getElementById('app');
+    if(app&&!document.querySelector('.px-focus'))app.inert=Boolean(active);
+    for(const panel of document.querySelectorAll('.travel-dashboard, .smart-panel, .map-district-panel')){
+      panel.inert=panel!==active;
+      panel.setAttribute('aria-hidden',String(panel!==active));
+    }
   }
 
   function trapTab(e) {
@@ -1374,30 +1357,28 @@
     panel.classList.add('is-open');
     document.body.style.overflow = 'hidden';
     focusFirst(panel);
+    syncOverlayState();
   }
 
   function closePanel(panel) {
     if (!panel) return;
     panel.classList.remove('is-open');
-    panel.setAttribute('aria-hidden', 'true');
     if (!document.querySelector('.smart-panel.is-open')) {
       backdropEl?.classList.remove('is-open');
       document.body.style.overflow = '';
     }
     restoreFocus();
+    syncOverlayState();
   }
 
   function closeAllPanels() {
     document.querySelectorAll('.smart-panel.is-open').forEach((p) => {
       p.classList.remove('is-open');
-      p.setAttribute('aria-hidden', 'true');
     });
     document.getElementById('mapDistrictPanel')?.classList.remove('is-open');
-    document.getElementById('mapDistrictPanel')?.setAttribute('aria-hidden', 'true');
     TravelDashboard.close();
     backdropEl?.classList.remove('is-open');
     document.body.style.overflow = '';
-    restoreFocus();
   }
 
   /* â”€â”€â”€ AI Assistant â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -1487,7 +1468,6 @@
       runWizardGenerate(this.wizardEl || this.panel, {
         targetEl: this.resultEl,
         districtFilter: this.districtFilter,
-        delay: 900,
         onComplete: (route) => {
           this.lastRoute = route;
           this.lastState = readWizardState(this.wizardEl || this.panel);
@@ -1544,7 +1524,7 @@
         ? `<div class="map-district-gallery">${gallery
             .map(
               (p) =>
-                `<button type="button" class="map-district-gallery__item" data-place-id="${p.id}" data-district-id="${districtId}" data-category-id="${p.categoryId || 'attractions'}">${thumbHTML(p, 'map-gallery__img')}</button>`
+                `<button type="button" class="map-district-gallery__item" data-place-id="${p.id}" data-district-id="${districtId}" data-category-id="${p.categoryId || 'attractions'}">${thumbHTML({...p,districtId}, 'map-gallery__img')}</button>`
             )
             .join('')}</div>`
         : '';
@@ -1554,7 +1534,7 @@
           .map(
             (p) => `
         <div class="map-district-mini" data-place-id="${p.id}" data-district-id="${districtId}" data-category-id="${cat}">
-          ${thumbHTML(p, 'map-mini__img')}
+          ${thumbHTML({...p,districtId,categoryId:cat}, 'map-mini__img')}
           <div>
             <div class="map-district-mini__name">${pname(p)}</div>
             <div class="map-district-mini__rating">${type}</div>
@@ -1602,6 +1582,7 @@
       this.el.classList.add('is-open');
       this.el.setAttribute('aria-hidden', 'false');
       focusFirst(this.el);
+      syncOverlayState();
 
       this.el.querySelector('.map-panel-explore')?.addEventListener('click', () => {
         this.close();
@@ -1616,12 +1597,14 @@
 
       this.el.querySelectorAll('.map-district-mini').forEach((row) => {
         row.addEventListener('click', () => {
+          this.close();
           const cat = row.dataset.categoryId || 'attractions';
           if (window.Router) Router.navigate('place', row.dataset.districtId, cat, row.dataset.placeId);
         });
       });
       this.el.querySelectorAll('.map-district-gallery__item').forEach((btn) => {
         btn.addEventListener('click', () => {
+          this.close();
           if (window.Router) Router.navigate('place', btn.dataset.districtId, btn.dataset.categoryId, btn.dataset.placeId);
         });
       });
@@ -1629,10 +1612,11 @@
 
     close() {
       this.el?.classList.remove('is-open');
-      this.el?.setAttribute('aria-hidden', 'true');
       this.currentId = null;
       if (window.Map3D?.clearDistrictHighlights) Map3D.clearDistrictHighlights();
       if (window.Map3D?.resetZoom) Map3D.resetZoom();
+      restoreFocus();
+      syncOverlayState();
     },
   };
 
@@ -1708,7 +1692,7 @@
 
     section.querySelector('.smart-os__cta-primary')?.addEventListener('click', () => {
       if (wizard) {
-        runWizardGenerate(wizard, { targetEl: null, delay: 800 });
+        runWizardGenerate(wizard);
       }
     });
     section.querySelector('.smart-os__cta-ai')?.addEventListener('click', () => TripPlanner.open());
@@ -1771,27 +1755,25 @@
         if (gen) gen.textContent = tr('generate');
       }
 
+      for(const route of new Set([TripPlanner.lastRoute, TravelDashboard.currentRoute])){
+        if(!route)continue;
+        route.title=routeTitle(route.prefs,route.days.length);
+        route.summary=TravelBrain._summary(route.prefs,route.days.length,route.budgetDetail);
+        route.transport=transportHint(route.days.length);
+        route.days.forEach(day=>{
+          day.theme=dayTheme(day.stops,route.prefs);
+          day.stops.forEach((stop,index)=>stop.transport=tr(index===0?'startFromAccommodation':'nextStopNear'));
+        });
+      }
       if (TripPlanner.lastRoute) {
-        // Route titles/summaries were baked in the old language: rebuild them.
-        let route = TripPlanner.lastRoute;
-        if (TripPlanner.lastState) {
-          const regenerated = TravelBrain.generate(
-            TripPlanner.lastState,
-            TripPlanner.lastState.days,
-            TripPlanner.lastFilter || null
-          );
-          regenerated.startDate = route.startDate || new Date();
-          TripPlanner.lastRoute = regenerated;
-          TravelDashboard.currentRoute = regenerated;
-          route = regenerated;
-        }
+        const route = TripPlanner.lastRoute;
         const res = document.getElementById('tripResult');
         if (res && res.innerHTML.trim()) {
           res.innerHTML = renderRouteResult(route);
           bindRouteActions(res, route);
         }
-        TravelDashboard.rerender();
       }
+      TravelDashboard.rerender();
     },
 
     TravelBrain,

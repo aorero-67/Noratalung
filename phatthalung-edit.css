@@ -1,0 +1,271 @@
+@font-face {
+  font-family:'Noto Serif Thai'; font-style:normal; font-weight:500 600; font-display:swap;
+  src:url(font-edit-display-thai-normal.woff2) format('woff2');
+  unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC;
+}
+@font-face {
+  font-family:'Noto Serif Thai'; font-style:normal; font-weight:500 600; font-display:swap;
+  src:url(font-edit-display-latin-normal.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family:'Cormorant Garamond'; font-style:normal; font-weight:500; font-display:swap;
+  src:url(font-edit-accent-latin-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family:'Cormorant Garamond'; font-style:italic; font-weight:500; font-display:swap;
+  src:url(font-edit-accent-latin-italic.woff2) format('woff2');
+}
+
+:root {
+  --edit-forest:#163d32;
+  --edit-deep:#102920;
+  --edit-ivory:#f7f3e9;
+  --edit-sand:#e6d8be;
+  --edit-coral:#e58c65;
+  --edit-ink:#202725;
+  --edit-muted:#4e6355;
+  --edit-line:#abb6a6;
+  --edit-margin:clamp(20px,5.5vw,80px);
+  --edit-display:'Noto Serif Thai',Georgia,serif;
+  --edit-accent:'Cormorant Garamond',Georgia,serif;
+  --font-cute:var(--edit-accent);
+  --edit-ease:cubic-bezier(.22,1,.36,1);
+}
+
+.edit-label {
+  color:var(--edit-muted); font-size:.75rem; font-weight:700;
+  letter-spacing:.16em; line-height:1.45; margin:0 0 14px;
+}
+.phatthalung-home { background:var(--edit-ivory); color:var(--edit-ink); }
+body:has(.phatthalung-home) { overflow-x:clip; }
+.phatthalung-home :is(.intro-story__copy,.home-featured,.edit-stories,.travel-story) h2 {
+  font-family:var(--edit-display); font-weight:600; line-height:1.19; letter-spacing:-.025em;
+}
+
+/* A dark, transparent masthead over photography and a paper surface elsewhere. */
+.nav,.nav.scrolled { background:var(--edit-ivory); border-color:#163d3229; }
+.nav .nav__logo-th { font-family:var(--edit-accent); font-weight:500; color:var(--edit-forest); }
+.nav .nav__logo-en { color:var(--edit-muted); }
+.nav .primary-menu__links a { color:var(--edit-forest); }
+.nav .primary-menu summary svg { vertical-align:middle; margin-inline-end:5px; }
+.nav .primary-menu summary::before { content:none; }
+.nav .primary-menu .nav__music { display:none; }
+.nav .nav__plan { background:var(--edit-forest); border:1px solid transparent; border-radius:3px; }
+.nav .nav__plan:hover { background:#285344; }
+.phatthalung-home .nav:not(.scrolled) {
+  background:linear-gradient(180deg,#0c211ce8,#0c211cbf 72%,#0c211c65);
+  border-color:#f7f3e94d; color:var(--edit-ivory);
+}
+.phatthalung-home .nav:not(.scrolled) :is(.nav__logo-th,.nav__logo-en,.primary-menu__links a,.primary-menu summary,.lang-toggle-btn) { color:var(--edit-ivory); }
+.phatthalung-home .nav:not(.scrolled) .lang-toggle-btn { background:transparent; border-color:#f7f3e97a; }
+.phatthalung-home .nav:not(.scrolled) .nav__plan { background:var(--edit-ivory); color:var(--edit-forest); }
+.phatthalung-home .nav:not(.scrolled) :focus-visible { outline-color:var(--edit-coral)!important; }
+.mobile-navigation { color:var(--edit-ink); background:var(--edit-ivory); }
+.mobile-navigation h2 { color:var(--edit-forest); font-family:var(--edit-display); }
+.mobile-navigation .primary-menu__links :is(a,button) { color:var(--edit-forest); }
+.mobile-navigation .primary-menu__links [aria-current=page] { background:#163d3210; }
+body:has(.phatthalung-home) #musicToggleBtn { background:var(--edit-forest); border-color:#e6d8be9e; }
+
+/* The lead image stays full bleed; the text sits in its own high-contrast field. */
+#introPosters .intro-poster--hero {
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:center; height:auto; min-height:100svh;
+  margin:0; padding-block:100px 118px;
+  background:var(--edit-deep); border-radius:0;
+}
+#introPosters .intro-hero__body {
+  position:relative; inset:auto; width:100%; max-width:1440px; padding:0 var(--edit-margin); gap:0;
+}
+#introPosters .intro-poster--hero > .destination-media img { object-position:58% 53%; }
+#introPosters .intro-hero__shade {
+  background:linear-gradient(90deg,#102920ed,#102920bc 40%,#10292026 76%),linear-gradient(0deg,#102920de,transparent 27%);
+}
+#introPosters .editorial-eyebrow { color:var(--edit-sand); margin:0 0 17px; }
+#introPosters .editorial-title {
+  color:var(--edit-ivory); font:600 clamp(4rem,10.5vw,9.25rem)/1.08 var(--edit-display);
+  letter-spacing:-.045em; text-wrap:initial; text-shadow:none; margin:0;
+}
+#introPosters .editorial-title span + span {
+  font-size:.47em; letter-spacing:-.032em; line-height:1.25; margin-top:.16em; color:var(--edit-ivory);
+}
+.edit-mobile-break { display:none; }
+#introPosters .edit-hero-subtitle {
+  color:var(--edit-sand); font:italic 500 clamp(1.4rem,3vw,2.3rem)/1.1 var(--edit-accent); margin:16px 0 24px;
+}
+#introPosters .intro-hero__ctas .btn-primary { background:var(--edit-ivory); color:var(--edit-forest); border-radius:2px; padding-inline:18px; }
+#introPosters .intro-hero__ctas .btn-primary:hover { background:var(--edit-sand); }
+#introPosters .intro-hero__ctas svg { transition:transform 200ms var(--edit-ease); }
+#introPosters .intro-hero__ctas button:is(:hover,:focus-visible) svg { transform:translate(2px,-2px); }
+#introPosters .hero-search {
+  margin-top:14px; width:min(100%,420px); padding:2px; background:#102920ec;
+  border:1px solid #f7f3e980; border-radius:2px;
+}
+#introPosters .hero-search input { color:var(--edit-ivory); background:transparent; border-radius:0; }
+#introPosters .hero-search input::placeholder { color:#e6d8be; opacity:1; }
+#introPosters .hero-search button { background:#e6d8be; color:var(--edit-forest); border-radius:1px; }
+#introPosters .hero-photo-caption {
+  background:none; left:var(--edit-margin); right:var(--edit-margin); bottom:20px;
+  border-top:1px solid #f7f3e979; border-radius:0; padding:4px 62px 0 0;
+}
+#introPosters .hero-scroll {
+  left:auto; right:var(--edit-margin); bottom:21px; display:grid; place-items:center;
+  width:44px; height:56px; border:0; background:none; color:var(--edit-ivory);
+}
+
+/* Oversized photographs, offset compositions and captions outside the image. */
+.phatthalung-home .intro-story {
+  width:min(100% - 2 * var(--edit-margin),1280px); margin:clamp(56px,8vw,120px) auto;
+  display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:0;
+  background:var(--edit-sand); overflow:visible;
+}
+.phatthalung-home .intro-story__media { min-width:0; min-height:clamp(310px,38vw,540px); position:relative; overflow:hidden; }
+.phatthalung-home .intro-story__media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:43% 57%; }
+.phatthalung-home .intro-story__copy { padding:clamp(24px,4.5vw,70px); align-self:center; text-align:start; }
+.phatthalung-home .intro-story__copy h2 { color:var(--edit-forest); font-size:clamp(2rem,4.6vw,4.75rem); }
+.phatthalung-home .intro-story__copy p { color:var(--edit-muted); line-height:1.65; }
+.phatthalung-home .intro-transition__divider { background:var(--edit-forest); opacity:.4; }
+.home-featured.featured-destinations {
+  width:min(100% - 2 * var(--edit-margin),1280px); max-width:none; background:none; color:var(--edit-ink);
+  padding:0 0 clamp(58px,9vw,130px); margin:0 auto;
+}
+.home-featured.featured-destinations h2 { color:var(--edit-forest); font-size:clamp(2.2rem,5.9vw,6rem); }
+.home-featured .featured-destinations__grid {
+  grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); grid-template-rows:auto auto;
+  gap:clamp(24px,4vw,58px); align-items:start; margin-top:clamp(24px,4vw,56px);
+  padding-top:24px; border-top:1px solid var(--edit-line);
+}
+.home-featured .featured-destinations__grid .travel-feature-wrap { min-width:0; grid-column:2; }
+.home-featured .featured-destinations__grid .travel-feature-wrap:first-child { grid-column:1; grid-row:span 2; }
+.home-featured .featured-destinations__grid .travel-feature-wrap:nth-child(2) { margin-top:clamp(24px,7vw,100px); }
+.home-featured .featured-destinations__grid .travel-feature-wrap:nth-child(3) { margin-right:14%; }
+.home-featured .featured-destinations__grid .editorial-feature {
+  display:block; min-height:0; padding:0; overflow:visible; background:none; color:var(--edit-ink); border:0; border-radius:0;
+}
+.home-featured .featured-destinations__grid .travel-feature-wrap:first-child .editorial-feature { min-height:0; }
+.home-featured .editorial-feature::after { content:none; }
+.home-featured .editorial-feature > .destination-media { position:relative; inset:auto; z-index:auto; height:auto; aspect-ratio:1.25; }
+.home-featured .travel-feature-wrap:nth-child(2) .destination-media { aspect-ratio:1.38; }
+.home-featured .travel-feature-wrap:nth-child(3) .destination-media { aspect-ratio:1.62; }
+.home-featured .editorial-feature img { border-radius:0; object-position:50% 51%; }
+.home-featured .edit-feature__copy {
+  display:grid; position:relative; grid-template-columns:auto minmax(0,1fr) 22px;
+  align-items:start; gap:clamp(10px,2vw,24px); padding:14px 0 0;
+}
+.home-featured .edit-feature__number { font:italic 500 clamp(2rem,4.5vw,4.8rem)/.95 var(--edit-accent); color:#276958; }
+.home-featured .editorial-feature h3 {
+  color:var(--edit-forest); font:600 clamp(1.4rem,3.1vw,3rem)/1.21 var(--edit-display); margin:0 0 8px;
+}
+.home-featured .editorial-feature:is(:hover,:focus-visible) h3 { color:#276958; }
+.home-featured .editorial-feature :is(small,p) { color:var(--edit-muted); margin:0 0 5px; padding:0; }
+.home-featured .editorial-feature__arrow { position:static; width:20px; height:20px; margin-top:9px; stroke:var(--edit-forest); stroke-width:1.5; fill:none; }
+.home-featured .travel-feature-wrap [data-bookmark] { z-index:2; }
+.home-featured .category-tiles { margin-top:clamp(22px,4vw,50px); padding-top:18px; border-top:1px solid var(--edit-line); }
+.home-featured .category-tiles a { color:var(--edit-forest); background:none; border:1px solid #698477; min-height:44px; border-radius:24px; }
+.home-featured .category-tiles a:is(:hover,:focus-visible) { color:var(--edit-ivory); background:var(--edit-forest); }
+
+.edit-stories { background:var(--edit-deep); color:var(--edit-ivory); padding:clamp(55px,8vw,120px) var(--edit-margin); }
+.edit-stories__inner { max-width:1280px; margin:auto; display:grid; grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr); gap:clamp(28px,6vw,88px); align-items:start; }
+.edit-stories__copy { position:sticky; top:clamp(100px,16vh,166px); }
+.edit-stories__copy .edit-label { color:var(--edit-sand); }
+.edit-stories__copy h2 { color:var(--edit-ivory); font-size:clamp(2.15rem,4.65vw,4.4rem); margin:0 0 24px; }
+.edit-stories__copy > p:not(.edit-label) { font-size:clamp(1rem,1.5vw,1.2rem); max-width:32ch; line-height:1.65; color:#dfebdf; }
+.edit-stories__copy a,.edit-footer .footer-links a { display:inline-flex; align-items:center; min-height:44px; color:var(--edit-ivory); text-decoration:underline; text-underline-offset:5px; }
+.edit-stories__plates { display:grid; gap:clamp(36px,8vw,112px); }
+.edit-plate { margin:0; min-width:0; }
+.edit-plate--forest { margin-inline-end:18%; }
+.edit-plate--nora { margin-inline-start:10%; }
+.edit-plate__photo { position:relative; overflow:hidden; aspect-ratio:1.35; background:var(--edit-forest); }
+.edit-plate--forest .edit-plate__photo { aspect-ratio:1.05; }
+.edit-plate__photo > img { display:block; width:100%; height:100%; object-fit:cover; }
+.edit-plate figcaption { display:flex; gap:12px; padding:12px 0 0; color:var(--edit-sand); }
+.edit-plate figcaption span { font-family:var(--edit-accent); color:var(--edit-coral); }
+.phatthalung-home .travel-story { background:var(--edit-forest); width:min(100% - 2 * var(--edit-margin),1280px); margin:clamp(52px,8vw,112px) auto; }
+
+@media(prefers-reduced-motion:no-preference) {
+  .edit-mask.cinematic-revealed,.edit-plate.cinematic-revealed .edit-mask { animation:edit-reveal 720ms var(--edit-ease) both; }
+  @supports (animation-timeline:view()) {
+    .edit-plate__photo > img,.edit-plate__photo .destination-media img {
+      animation:edit-drift linear both; animation-timeline:view(); animation-range:entry 0% exit 100%;
+    }
+  }
+}
+@keyframes edit-reveal { from { clip-path:inset(12% 0 0); } to { clip-path:inset(0); } }
+@keyframes edit-drift { from { transform:scale(1.055) translateY(-1%); } to { transform:scale(1.055) translateY(1%); } }
+
+/* Interior pages share the paper, type and navigation treatment. */
+.catalog-page h1,.place-hero__title,.category-hero__title,.district-hero__name { font-family:var(--edit-display); font-weight:600; letter-spacing:-.02em; }
+.catalog-page h1 { color:var(--edit-forest); }
+.discovery--catalog .discovery__controls { background:#eee9de; }
+.editorial-photo-credits { padding-inline-start:1.4em; margin-block:14px; }
+.editorial-photo-credits a { color:var(--edit-forest); text-decoration:underline; text-underline-offset:3px; }
+.place-photo-credit { margin:12px 0 0; color:#fff; font-size:.875rem; line-height:1.5; overflow-wrap:anywhere; }
+.place-photo-credit a { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.place-photo-credit a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+.destination-photo-status { position:absolute; z-index:3; left:8px; right:8px; bottom:8px; width:fit-content; max-width:calc(100% - 16px); padding:6px 9px; border-radius:4px; background:#102f3cf2; color:#fff; font-size:12px; line-height:1.45; overflow-wrap:anywhere; }
+.photo-identity-note { display:block; font-size:.875rem; line-height:1.5; margin-top:6px; }
+.photo-credit-list li > div { min-width:0; overflow-wrap:anywhere; }
+.photo-credit-list h2 { font-size:clamp(1.125rem,2.5vw,1.5rem); line-height:1.45; }
+@media(max-width:600px) {
+  .place-hero:has(.has-photo) { height:auto; min-height:0; max-height:none; padding:64px 0 0; }
+  .place-hero:has(.has-photo) .place-hero__bg { position:relative; inset:auto; z-index:0; width:100%; height:250px; flex:none; }
+  .place-hero:has(.has-photo) .place-hero__overlay { display:none; }
+  .place-hero:has(.has-photo) .place-hero__inner { width:100%; max-width:100%; margin:0; padding:22px var(--edit-margin); border-radius:0; }
+  .place-hero:has(.has-photo) .place-hero__title { font-size:clamp(28px,7vw,36px); margin-bottom:8px; }
+}
+.district-card > .destination-media { position:absolute; inset:0; width:100%; height:100%; }
+.district-card > .district-card__shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,#061d2308 20%,#061d2380 57%,#061d23f2 100%); }
+.district-card .district-card__info { z-index:2; }
+.district-card .district-card__arrow { z-index:2; }
+.district-card:hover > .destination-media img { transform:scale(1.05); }
+.place-photo-gallery { width:min(100% - 2 * var(--edit-margin),1100px); margin:0 auto clamp(40px,6vw,80px); }
+.place-photo-gallery h2 { color:var(--edit-forest); font:600 clamp(1.5rem,3vw,2.4rem)/1.4 var(--edit-display); margin-bottom:20px; }
+.place-photo-gallery figure { margin:0; }
+.place-photo-gallery .destination-media { aspect-ratio:3/2; height:auto; }
+.place-photo-gallery__images { display:grid; gap:28px; }
+.place-photo-gallery figcaption { padding-top:12px; color:var(--edit-muted); line-height:1.6; overflow-wrap:anywhere; }
+.place-photo-gallery figcaption p { margin:0 0 6px; }
+.place-photo-gallery a { display:inline-flex; align-items:center; min-height:44px; color:var(--edit-forest); text-decoration:underline; text-underline-offset:3px; }
+
+.edit-footer.footer { background:var(--edit-deep); color:var(--edit-ivory); text-align:start; padding:clamp(48px,8vw,104px) var(--edit-margin) 32px; }
+.edit-footer__inner {
+  max-width:1280px; margin:auto; display:grid; grid-template-columns:1fr auto;
+  align-items:start; gap:20px 38px;
+}
+.edit-footer .edit-label,.edit-footer .footer__tagline { color:var(--edit-sand); }
+.edit-footer .footer__tagline { font:500 clamp(1.25rem,2.9vw,2.2rem)/1.45 var(--edit-display); margin:0; }
+.edit-footer .footer-links { justify-content:flex-start; margin:0; gap:0 18px; }
+.edit-footer .footer-links a:hover { color:var(--edit-sand); }
+.edit-footer .footer__logo {
+  display:block; grid-column:1/-1; color:var(--edit-ivory); width:100%; border-bottom:1px solid #e6d8be75;
+  padding-bottom:14px; margin:0; font:italic 500 clamp(3.4rem,12.5vw,11rem)/.98 var(--edit-accent);
+  letter-spacing:-.055em; text-decoration:none; background:none; -webkit-text-fill-color:currentColor;
+}
+.edit-footer .footer-data,.edit-footer .footer__copy { color:#dde8db; margin:0; line-height:1.6; }
+.edit-footer .footer__copy { text-align:end; }
+
+@media(max-width:768px) {
+  #introPosters .intro-poster--hero { align-items:end; padding-block:100px 96px; }
+  #introPosters .intro-poster--hero > .destination-media img { object-position:61% center; }
+  #introPosters .intro-hero__shade { background:linear-gradient(0deg,#102920f5,#102920c4 38%,#10292075 58%,#10292012 87%); }
+  #introPosters .editorial-title { font-size:clamp(3.85rem,12vw,6rem); }
+  #introPosters .editorial-title span + span { max-width:100%; font-size:.52em; }
+  #introPosters .edit-hero-subtitle { margin:14px 0 18px; }
+  .phatthalung-home .intro-story { grid-template-columns:minmax(0,1fr); }
+  .phatthalung-home .intro-story__media { width:100%; height:auto; min-height:0; aspect-ratio:1.5; }
+  .home-featured .featured-destinations__grid { grid-template-columns:1fr; grid-template-rows:auto; gap:35px; }
+  .home-featured .featured-destinations__grid .travel-feature-wrap:first-child,.home-featured .featured-destinations__grid .travel-feature-wrap { grid-column:1; grid-row:auto; }
+  .home-featured .featured-destinations__grid .travel-feature-wrap:nth-child(2) { margin:0 0 0 11%; }
+  .home-featured .featured-destinations__grid .travel-feature-wrap:nth-child(3) { margin-right:9%; }
+  .edit-stories__inner { grid-template-columns:1fr; }
+  .edit-stories__copy { position:static; }
+  .edit-footer__inner { grid-template-columns:1fr; }
+  .edit-footer .footer__copy { text-align:start; }
+}
+
+@media(max-width:420px) {
+  .nav .nav__plan svg { display:none; }
+  .edit-mobile-break { display:initial; }
+  .phatthalung-home:lang(en) #introPosters .editorial-title { font-size:clamp(2.6rem,11.5vw,3.5rem); }
+  .edit-plate--forest { margin-inline-end:10%; }
+  .edit-plate--nora { margin-inline-start:5%; }
+}

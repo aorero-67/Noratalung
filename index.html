@@ -16,16 +16,25 @@
   <title>พัทลุง — Tourism Guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=101" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="style.css?v=102" />
   <link rel="stylesheet" href="smart-tourism.css?v=101" />
-  <link rel="stylesheet" href="editorial.css?v=1" />
+  <link rel="stylesheet" href="editorial.css?v=2" />
+  <link rel="stylesheet" href="travel-design.css?v=1" />
+  <link rel="stylesheet" href="cinematic.css?v=2" />
+  <link rel="stylesheet" href="phatthalung-edit.css?v=5" />
   <!-- Pixel-art district map (replaces the former Three.js 3D map) -->
-  <script src="pixel-map.js?v=101"></script>
+  <script src="pixel-map.js?v=102"></script>
   <script src="destinations.js"></script>
+  <script src="destination-image-data.js?v=5"></script>
+  <script src="destination-media.js?v=5"></script>
+  <script src="cinematic-motion.js?v=2"></script>
   <script src="data-enhancements.js"></script>
-  <script src="mobile-ux.js" defer></script>
-  <script src="tourism-map.js" defer></script>
+  <script src="mobile-ux.js?v=3" defer></script>
+  <script src="tourism-map.js?v=2" defer></script>
+  <script src="travel-core.js" defer></script>
+  <script src="travel-services.js" defer></script>
+  <script src="travel-workspace.js?v=2" defer></script>
   <script src="smart-tourism.js?v=101"></script>
 </head>
 <body>
@@ -33,7 +42,7 @@
 <div class="noise-overlay"></div>
 <div id="app" role="main">
     <div style="display:flex;height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:1rem;background:#f8fafc;">
-      <div style="font-family:'KULACHAT HC',sans-serif;font-size:2.5rem;color:#0ea5e9;letter-spacing:0.1em;">พัทลุง</div>
+      <div style="font-family:'KULACHAT HC',sans-serif;font-size:2.5rem;color:#102f3c;letter-spacing:0.1em;">พัทลุง</div>
       <div id="loadBar" style="width:40px;height:2px;background:#0ea5e9;animation:loadBar 1s ease-in-out infinite alternate;"></div>
     </div>
     <style>@keyframes loadBar{from{width:20px;opacity:.4}to{width:80px;opacity:1}}</style>
@@ -64,22 +73,19 @@ const Router = {
   },
 
   /** Navigate to a new view */
-  navigate(view, districtId = null, categoryId = null, placeId = null) {
-    this.state = { view, districtId, categoryId, placeId };
+  navigate(view, districtId = null, categoryId = null, placeId = null, returnToSearch = false) {
+    this.state = { view, districtId, categoryId, placeId, returnToSearch };
     const hash = this._buildHash(view, districtId, categoryId, placeId);
     history.pushState(this.state, '', hash);
-    App.render();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    App.renderRoute();
   },
 
   /** Parse hash from URL */
   parseHash() {
     const hash = window.location.hash.replace('#', '') || 'home';
     const parts = hash.split('/');
-    this.state.view = parts[0] || 'home';
-    this.state.districtId = parts[1] || null;
-    this.state.categoryId = parts[2] || null;
-    this.state.placeId = parts[3] || null;
+    this.state = {view: parts[0] || 'home', districtId: parts[1] || null,
+      categoryId: parts[2] || null, placeId: parts[3] || null};
   },
 
   _buildHash(view, districtId, categoryId, placeId) {
@@ -150,6 +156,8 @@ const Lang = {
     document.documentElement.lang = this.current;
     App.render();
     if (window.SmartTourism && SmartTourism.onLocaleChange) SmartTourism.onLocaleChange();
+    window.updateMusicLabels?.();
+    document.querySelector('.lang-toggle-btn')?.focus({preventScroll:true});
   }
 };
 function t(k){ return Lang.t(k); }
@@ -189,23 +197,48 @@ const App = {
 
     // Make the document language reflect the stored preference on first load
     document.documentElement.lang = Lang.current;
+    window.updateMusicLabels?.();
 
     // Handle back/forward
     window.addEventListener('popstate', (e) => {
       if (e.state) Router.state = e.state;
       else Router.parseHash();
-      this.render();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      this.renderRoute();
     });
 
     // Initial parse
     Router.parseHash();
+    if (history.state?.view === Router.state.view) Router.state = history.state;
     this.render();
+  },
+
+  focusView() {
+    const heading = this.root.querySelector('h1');
+    if (heading) { heading.tabIndex = -1; heading.classList.add('route-focus-heading'); heading.focus({preventScroll:true}); }
+    const saved = history.state?.discovery;
+    if (saved) {
+      requestAnimationFrame(() => {
+        if (history.state?.discovery?.placeHash !== saved.placeHash) return;
+        const link = Array.from(this.root.querySelectorAll('.discovery__results a')).find(item => item.hash === saved.placeHash);
+        link?.focus({preventScroll:true});
+        window.scrollTo({top:saved.scrollTop,behavior:'instant'});
+      });
+      return;
+    }
+    window.scrollTo({top:0,behavior:'instant'});
+  },
+  renderRoute() {
+    window.CinematicMotion.navigate(() => {
+      this.render();
+      this.focusView();
+    });
   },
 
   render() {
     const { view, districtId, categoryId, placeId } = Router.state;
+    window.PixelMap?.destroy();
     window.TourismMap?.unmount();
+    window.TravelWorkspace?.unmount();
     if (window.updateMusicForDistrict) window.updateMusicForDistrict(districtId);
 
     // Clean up any existing carousel
@@ -215,8 +248,16 @@ const App = {
     switch (view) {
       case 'explore':
       case 'map':
+      case 'wishlist':
+      case 'route':
+      case 'budget':
+      case 'passport':
+      case 'concierge':
+      case 'weather':
+      case 'districts':
       case 'planner': {
         const titles = Lang.is('en') ? {explore:'Explore Phatthalung',map:'Tourism map',planner:'Plan your trip'} : {explore:'สำรวจจุดหมายในพัทลุง',map:'แผนที่ท่องเที่ยวพัทลุง',planner:'วางแผนทริปพัทลุง'};
+        Object.assign(titles, Lang.is('en') ? {wishlist:'Saved places',route:'Road route planner',budget:'Travel budget',passport:'Travel passport',concierge:'Local travel concierge',weather:'Trip forecast',districts:'District explorer'} : {wishlist:'สถานที่ที่บันทึกไว้',route:'วางเส้นทางถนน',budget:'คำนวณงบเที่ยว',passport:'พาสปอร์ตเที่ยวพัทลุง',concierge:'ผู้ช่วยค้นที่เที่ยว',weather:'พยากรณ์อากาศสำหรับทริป',districts:'สำรวจขอบเขตอำเภอ'});
         const intro = view === 'planner' ? `<div class="planner-intro"><p>${Lang.is('en') ? 'Build a one- to three-day itinerary from guide data. Choose your interests and budget, then arrange the suggested stops.' : 'เลือกวันเดินทาง ความสนใจ และงบ ระบบจะจัดแผน 1–3 วันจากข้อมูลในคู่มือ แล้วคุณปรับจุดแวะได้เอง'}</p><button type="button" class="btn-primary" data-intro-action="plan">${Lang.is('en') ? 'Start planning' : 'เริ่มวางแผน'}</button></div>` : '';
         this.root.innerHTML = `${_navHTML(view)}<section class="catalog-page" id="catalog-page"><p class="catalog-kicker">NOLATALUNG · TRAVEL GUIDE</p><h1>${titles[view]}</h1>${intro}</section>${_footerHTML()}`;
         break;
@@ -230,6 +271,13 @@ const App = {
       case 'place':
         this.root.innerHTML = Views.place(districtId, categoryId, placeId);
         break;
+      case 'photos':
+        this.root.innerHTML = `${_navHTML(view)}<section class="catalog-page photo-credits"><p class="catalog-kicker">NOLATALUNG · PHOTO CREDITS</p><h1>${Lang.is('en')?'Photograph credits':'เครดิตภาพถ่าย'}</h1>${window.DestinationMedia.credits()}
+          <h2>${Lang.is('en')?'Editorial photography':'ภาพถ่ายประกอบเรื่องเล่า'}</h2>
+          <ul class="editorial-photo-credits">
+            <li><a href="https://commons.wikimedia.org/wiki/File:Phanang_Tung,_Khuan_Khanun_District,_Phatthalung,_Thailand_-_panoramio_(1).jpg">${Lang.is('en')?'Phanang Tung, Khuan Khanun':'พนางตุง ควนขนุน'}</a> · กิตติ เลขะกุล · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></li>
+          </ul><p>${Lang.is('en')?'Images were resized and converted to WebP. The layout may crop them.':'ภาพถูกย่อขนาดและแปลงเป็น WebP โดยอาจถูกครอปตามขนาดหน้าจอ'}</p></section>${_footerHTML()}`;
+        break;
       default:
         this.root.innerHTML = Views.home();
         break;
@@ -237,6 +285,7 @@ const App = {
 
     // Post-render hooks
     this._postRender(view);
+    window.updateMusicLabels?.();
     const heading = this.root.querySelector('h1')?.textContent.trim().replace(/\s+/g, ' ');
     document.title = heading ? `${heading} | NoLaTalung` : 'NoLaTalung · Phatthalung';
     const place = view === 'place' ? PHATTHALUNG_DATA.getPlaces(districtId,categoryId).find(item => String(item.id) === String(placeId)) : null;
@@ -258,8 +307,6 @@ const App = {
       MagneticCards.init();
       // Pixel district map: inline SVG, no external bundle to wait for
       if (window.PixelMap) window.PixelMap.init();
-    } else {
-      if (window.PixelMap) window.PixelMap.destroy();
     }
   },
 };
@@ -272,14 +319,11 @@ const Views = {
    */
   home() {
     const isEn = Lang.is('en');
+    const media = window.DestinationMedia;
+    const slideIds = ['mueang/attractions/1','khuan-khanun/attractions/1','mueang/attractions/3','si-banphot/attractions/1','mueang/attractions/2','khuan-khanun/attractions/5','kong-ra/attractions/1'];
     const slides = PHATTHALUNG_DATA.heroSlides.map((s, i) => `
       <div class="hero__slide ${i === 0 ? 'active' : ''}" data-slide="${i}">
-        <img
-          class="hero__slide-img"
-          src="${s.image}"
-          alt="${isEn ? s.titleEn : s.title}"
-          loading="${i === 0 ? 'eager' : 'lazy'}"
-        onerror="handleImgError(this)">
+        ${media.markup(slideIds[i],isEn?s.titleEn:s.title,isEn?'Attraction':'สถานที่ท่องเที่ยว',{sizes:'100vw'})}
         <div class="hero__slide-overlay"></div>
         <div class="hero__slide-content editorial-hero-content">
           <div class="editorial-hero-tag">${s.district}</div>
@@ -298,6 +342,19 @@ const Views = {
       ></button>
     `).join('');
 
+    const districtCoverPhotos = {
+      mueang:'mueang/attractions/1',
+      'kong-ra':'kong-ra/attractions/1',
+      'khao-chaison':'khao-chaison/attractions/2',
+      tamot:'tamot/attractions/3',
+      srinagarindra:'srinagarindra/attractions/1',
+      'si-banphot':'si-banphot/attractions/1',
+      'khuan-khanun':'khuan-khanun/attractions/1',
+      'pa-phayom':'pa-phayom/attractions/3',
+      'pa-bon':'pa-bon/attractions/1',
+      'bang-kaeo':'bang-kaeo/attractions/1',
+      'pak-phayun':'pak-phayun/attractions/3'
+    };
     const districtCards = PHATTHALUNG_DATA.districts.map((d, i) => `
       <article
         class="district-card reveal reveal--delay-${(i % 4) + 1}"
@@ -306,12 +363,8 @@ const Views = {
         aria-label="สำรวจ${d.name}"
         data-district="${d.id}"
       >
-        <img
-          class="district-card__img"
-          src="${d.image}"
-          alt="${d.name}"
-          loading="lazy"
-        / onerror="handleImgError(this)">
+        ${window.DestinationMedia.markup(districtCoverPhotos[d.id],Lang.is('en')?d.nameEn:d.name,'',{decorative:true,sizes:'(max-width: 768px) 80vw, 380px'})}
+        <span class="district-card__shade" aria-hidden="true"></span>
         <div class="district-card__glow"></div>
         <div class="district-card__info">
           <div class="district-card__number">
@@ -326,39 +379,59 @@ const Views = {
     `).join('');
 
     return `
-      <div class="page">
+      <div class="page phatthalung-home">
         ${_navHTML('home')}
 
         
                 <!-- INTRO / FIRST IMPRESSION -->
         <section class="intro-posters" id="introPosters">
           <div class="intro-poster-container intro-poster--hero">
-            <img class="intro-poster-img" data-fit="cover" src="thale-noi.jpg" alt="ทะเลน้อย พัทลุง" loading="eager" fetchpriority="high" onerror="handleImgError(this)">
+            ${media.markup('khuan-khanun/attractions/1',isEn?'Thale Noi':'ทะเลน้อย',isEn?'Wetlands':'พื้นที่ชุ่มน้ำ',{sizes:'(max-width: 900px) 1080px, 100vw',priority:true})}
             <div class="intro-hero__shade" aria-hidden="true"></div>
             <div class="intro-hero__body">
-              <p class="editorial-eyebrow">PHATTHALUNG · SOUTHERN THAILAND</p>
-              <h1 class="editorial-title">${isEn ? 'Discover more<br>in Phatthalung' : 'พัทลุง<br>ไม่ได้มีดีแค่ทางผ่าน'}</h1>
-              <p class="editorial-lead">${isEn ? 'Discover lakeside mornings, local flavours and stories worth staying for.' : 'จากเช้าริมทะเลน้อย ถึงรสชาติและเรื่องเล่าของชุมชน ค้นพบพัทลุงในจังหวะของคุณ'}</p>
+              <p class="editorial-eyebrow">PHATTHALUNG <span aria-hidden="true">/</span> SOUTHERN THAILAND</p>
+              <h1 class="editorial-title"><span>${isEn ? 'Phatthalung' : 'พัทลุง'}</span><span>${isEn ? 'Beyond the shoreline' : 'ในมุมที่คุณ<br class="edit-mobile-break">ไม่เคยเห็น'}</span></h1>
+              <p class="edit-hero-subtitle" lang="en">Discover the Soul of Southern Thailand</p>
               <div class="intro-hero__ctas">
-                <button type="button" class="btn-primary" data-intro-action="plan">${t('intro_cta_plan')}</button>
-                <button type="button" class="btn-ghost" data-intro-action="explore">${t('intro_cta_explore')}</button>
-              </div>
-              <div class="intro-poster-btn" aria-hidden="true">
-                <span class="intro-scroll-cue">&#9660;</span>
+                <button type="button" class="btn-primary" data-intro-action="explore">${isEn ? 'Explore places' : 'สำรวจที่เที่ยว'} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></button>
               </div>
             </div>
+            <p class="hero-photo-caption">${isEn ? '01 / Thale Noi · Khuan Khanun' : '01 / ทะเลน้อย · ควนขนุน'} <a href="#photos">${isEn?'Photo credits':'เครดิตภาพ'}</a></p>
+            <button class="hero-scroll" type="button" data-intro-action="scroll" aria-label="${isEn ? 'Scroll to the start of the journey' : 'เลื่อนไปยังเริ่มต้นการเดินทาง'}"><svg viewBox="0 0 24 48" width="24" height="48" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 3v39m-7-7 7 7 7-7"/></svg></button>
           </div>
         </section>
 
         <!-- STORY / TRANSITION -->
         <section id="introTransition" class="intro-transition intro-story reveal">
-          <div class="intro-story__media">
-            <img class="intro-poster-img" data-fit="cover" src="intro0.jpg" alt="NoraTalung key visual" loading="lazy" onerror="handleImgError(this)">
+          <div class="intro-story__media edit-mask">
+            <img src="edit-panang-960.webp" srcset="edit-panang-480.webp 480w, edit-panang-960.webp 960w" sizes="(max-width: 768px) 100vw, 55vw" width="960" height="720" loading="lazy" decoding="async" alt="${isEn?'Long-tail boats beside the wetland in Phanang Tung':'เรือหางยาวริมพื้นที่ชุ่มน้ำที่พนางตุง'}">
           </div>
           <div class="intro-story__copy">
+            <p class="cinematic-chapter">01 / THE JOURNEY</p>
             <h2>${t('transition_title')}</h2>
-            <p>${t('transition_desc')}</p>
+            <p>${isEn?'Follow the water from Phanang Tung to the limestone ridge above town, and meet the traditions that give Phatthalung its rhythm.':'ตามสายน้ำจากพนางตุงไปถึงเขาหินปูนเหนือเมือง แล้วค่อย ๆ รู้จักเรื่องเล่าและศิลปะที่ยังอยู่ในชีวิตคนพัทลุง'}</p>
             <div class="intro-transition__divider"></div>
+          </div>
+        </section>
+
+        <section class="edit-stories" aria-labelledby="edit-stories-title">
+          <div class="edit-stories__inner">
+            <header class="edit-stories__copy">
+              <p class="edit-label" lang="en">FIELD NOTES / LAND &amp; CULTURE</p>
+              <h2 id="edit-stories-title">${isEn?'From the ridgeline to Nora':'จากสันเขา<br>ถึงปลายเล็บโนรา'}</h2>
+              <p>${isEn?'The forest and the dance tell different stories of the same place. Give each a moment of its own.':'จากร่มไม้เขาปู่–เขาย่า ถึงท่ารำในลานวัด แต่ละภาพบอกเล่าพัทลุงคนละด้าน'}</p>
+              <a href="#explore/all/attractions/culture">${isEn?'Explore local culture':'สำรวจวัฒนธรรมท้องถิ่น'}</a>
+            </header>
+            <div class="edit-stories__plates">
+              <figure class="edit-plate edit-plate--forest">
+                <div class="edit-plate__photo edit-mask">${media.markup('si-banphot/attractions/1',isEn?'Khao Pu–Khao Ya':'เขาปู่–เขาย่า',isEn?'Forest':'ผืนป่า',{sizes:'(max-width: 768px) 88vw, 48vw'})}</div>
+                <figcaption><span>01</span>${isEn?'Khao Pu–Khao Ya National Park':'ผืนป่าเขาปู่–เขาย่า'}</figcaption>
+              </figure>
+              <figure class="edit-plate edit-plate--nora">
+                <div class="edit-plate__photo edit-mask">${media.markup('mueang/attractions/7',isEn?'Traditional architecture at Phatthalung Governor’s Palace':'สถาปัตยกรรมเรือนไทยที่วังเจ้าเมืองพัทลุง',isEn?'Cultural heritage':'มรดกวัฒนธรรม',{sizes:'(max-width: 768px) 88vw, 48vw'})}</div>
+                <figcaption><span>02</span>${isEn?'Phatthalung Governor’s Palace':'เรือนไทยวังเจ้าเมืองพัทลุง'}</figcaption>
+              </figure>
+            </div>
           </div>
         </section>
 
@@ -447,7 +520,7 @@ const Views = {
           data-district="${districtId}"
           data-category="${cat.id}"
         >
-          <img src="${cat.image}" alt="" loading="lazy" class="category-card__bg" onerror="handleImgError(this)">
+          <span class="cinematic-art" aria-hidden="true"></span>
           <h3 class="category-card__name">${Lang.is('en') && cat.nameEn ? cat.nameEn : cat.name}</h3>
           <p class="category-card__name-en">${Lang.is('en') ? cat.name : (cat.nameEn || '')}</p>
           <p class="category-card__desc">${Lang.is('en') && cat.descriptionEn ? cat.descriptionEn : cat.description}</p>
@@ -462,12 +535,7 @@ const Views = {
         <!-- DISTRICT HERO -->
         <section class="district-hero" aria-label="${Lang.is('en') && district.nameEn ? district.nameEn : district.name}">
           <div class="district-hero__bg">
-            <img
-              class="district-hero__img"
-              src="${district.image}"
-              alt="${Lang.is('en') && district.nameEn ? district.nameEn : district.name}"
-              loading="eager"
-            / onerror="handleImgError(this)">
+            <span class="cinematic-art" aria-hidden="true"></span>
             <div class="district-hero__overlay"></div>
             <div class="district-hero__silhouette" aria-hidden="true"></div>
           </div>
@@ -623,13 +691,10 @@ img.img-error {
     const placeCards = places.length > 0
       ? places.map((place, i) => {
           const label = Lang.is('en') && place.nameEn ? place.nameEn : place.name;
-          const thumb = place.image
-            ? `<img class="place-card__img" src="${place.image}" alt="${label}" loading="lazy" onerror="handleImgError(this)">`
-            : `<div class="place-card__img-empty" style="--district-color:${district.color || '#0ea5e9'}" aria-hidden="true">
-                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 9l9-6 9 6v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21V12h6v9"/></svg>
-                 <span>${cat.name}</span>
-               </div>`;
+          const key = window.DestinationMedia.key(districtId,categoryId,place.id);
+          const thumb = window.DestinationMedia.markup(key,label,Lang.is('en')?cat.nameEn||cat.name:cat.name);
           return `
+            <div class="cinematic-category-entry" data-place-key="#place/${key}">
             <article class="place-card reveal reveal--delay-${(i % 3) + 1}"
                      role="button"
                      tabindex="0"
@@ -645,12 +710,13 @@ img.img-error {
                   <h3 class="place-card__name">${label}</h3>
                   <span class="place-card__price">${place.price}</span>
                 </div>
-                <p class="place-card__desc">${place.description ? place.description.slice(0, 90) + '…' : ''}</p>
+                <p class="place-card__desc">${(Lang.is('en')?place.descriptionEn||place.description:place.description)||''}</p>
                 <div class="place-card__footer">
                   <span class="place-card__hours">${place.hours}</span>
                 </div>
               </div>
             </article>
+            </div>
           `;
         }).join('')
       : `<div class="places__empty">${Lang.is('en') ? 'No data available at the moment' : 'ยังไม่มีข้อมูลในขณะนี้'}</div>`;
@@ -662,7 +728,7 @@ img.img-error {
         <!-- CATEGORY HERO (full-bleed image) -->
         <header class="category-hero">
           <div class="category-hero__bg">
-            <img src="${cat.image}" alt="${cat.name}" class="category-hero__bg-img" loading="eager" onerror="handleImgError(this)">
+            <span class="cinematic-art" aria-hidden="true"></span>
             <div class="category-hero__overlay"></div>
             <div class="category-hero__sidelight" aria-hidden="true"></div>
           </div>
@@ -718,24 +784,31 @@ img.img-error {
                 ${contactPhone ? `<a href="tel:${contactPhone.replace(/[^0-9+]/g, '')}" class="place-info-item__link">${contactPhone}</a>` : ''}
                 ${contactUrl ? `<a href="${contactUrl}" target="_blank" rel="noopener" class="place-info-item__link place-info-item__link--muted">${contactUrl.replace(/^https?:\/\//, '')}</a>` : ''}
               </div>` : '';
+    const photoKey = window.DestinationMedia.key(districtId,categoryId,place.id);
+    const reference = window.TourismMap?.reference({districtId,categoryId,id:place.id});
+    const roadPoint = reference?.roadPoint;
+    const searchQuery = encodeURIComponent(`${place.name} ${district.name} พัทลุง`);
+    const mapsUrl = roadPoint ? `https://www.google.com/maps/dir/?api=1&amp;destination=${roadPoint.join(',')}` : `https://www.google.com/maps/search/?api=1&amp;query=${searchQuery}`;
+    const mapsLabel = roadPoint ? (Lang.is('en') ? 'Directions to visitor access' : 'นำทางไปจุดเข้าชม') : (Lang.is('en') ? 'Find on Google Maps' : 'ค้นชื่อใน Google Maps');
+    const fromSearch = Router.state.returnToSearch;
 
     return `
       <div class="page">
         ${_navHTML('place', district, cat, place)}
 
-        <header class="place-hero">
+        <header class="place-hero${window.DestinationMedia.photo(photoKey) ? '' : ' place-hero--no-photo'}">
           <div class="place-hero__bg">
-            ${place.image
-              ? `<img src="${place.image}" alt="${Lang.is('en') && place.nameEn ? place.nameEn : place.name}" loading="eager" onerror="handleImgError(this)">`
-              : `<div class="place-hero__placeholder" style="--district-color:${district.color || '#0ea5e9'}" aria-hidden="true"></div>`}
+            ${window.DestinationMedia.markup(photoKey,Lang.is('en')?place.nameEn||place.name:place.name,Lang.is('en')?cat.nameEn||cat.name:cat.name,{priority:true,sizes:'100vw'})}
             <div class="place-hero__overlay"></div>
           </div>
           <div class="place-hero__inner">
-            <p class="place-hero__meta">${cat.name} — ${Lang.is('en') && district.nameEn ? district.nameEn : district.name}</p>
+            <p class="place-hero__meta">${Lang.is('en')?cat.nameEn||cat.name:cat.name} — ${Lang.is('en') && district.nameEn ? district.nameEn : district.name}</p>
             <h1 class="place-hero__title">
               ${Lang.is('en') && place.nameEn ? place.nameEn : place.name}
               ${!Lang.is('en') && place.nameEn ? `<span class="place-hero__title-en">${place.nameEn}</span>` : ''}
             </h1>
+            <p class="place-photo-note">${Lang.is('en')?'No verified photograph':'ยังไม่มีภาพถ่ายที่ยืนยันได้'}</p>
+            ${window.DestinationMedia.attribution(photoKey)}
           </div>
         </header>
 
@@ -746,16 +819,17 @@ img.img-error {
               <p class="place-detail__text">${Lang.is('en') && place.descriptionEn ? place.descriptionEn : place.description}</p>
               <p role="note">${Lang.is('en') ? 'Please confirm opening hours, prices and location with the venue before travelling.' : 'โปรดตรวจสอบเวลาเปิด ราคา และตำแหน่งกับสถานที่ก่อนเดินทาง'}</p>
               <div class="place-detail__actions">
-                <a class="btn-primary geographic-map-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(`${place.name} ${district.name} พัทลุง`)}">${Lang.is('en') ? 'Directions' : 'ดูเส้นทาง'}</a>
+                <a class="btn-primary geographic-map-link" target="_blank" rel="noopener noreferrer" href="${mapsUrl}">${mapsLabel}</a>
                 <button
                   class="btn-ghost"
-                  onclick="Router.navigate('category','${districtId}','${categoryId}')"
-                >${t('place_back')}</button>
+                  onclick="${fromSearch ? 'history.back()' : `Router.navigate('category','${districtId}','${categoryId}')`}"
+                >${fromSearch ? (Lang.is('en') ? 'Back to search results' : 'กลับผลค้นหา') : (Lang.is('en') ? 'Back to category' : 'กลับหน้าหมวด')}</button>
               </div>
             </div>
 
             <aside class="place-detail__aside reveal reveal--delay-2">
               <h3 class="place-detail__aside-title">${t('place_info')}</h3>
+              <div class="place-detail__facts">
               <div class="place-info-item">
                 <div class="place-info-item__label">${t('place_loc')}</div>
                 <div class="place-info-item__value">${Lang.is('en') ? '' : 'อ.'}${Lang.is('en') && district.nameEn ? district.nameEn : district.name} ${Lang.is('en') ? 'Phatthalung' : 'จ.พัทลุง'}</div>
@@ -766,10 +840,12 @@ img.img-error {
               </div>
               ${place.price && place.price !== '?' ? `<div class="place-info-item"><div class="place-info-item__label">${Lang.is('en') ? 'Guide price' : 'ราคาตามข้อมูลในคู่มือ'}</div><div class="place-info-item__value">${place.price}</div></div>` : ''}
               ${contactHTML}
+              </div>
             </aside>
           </div>
         </section>
 
+        ${window.DestinationMedia.gallery(photoKey)}
         ${_footerHTML()}
       </div>
     `;
@@ -847,7 +923,7 @@ function _navHTML(view, district = null, category = null, place = null) {
         </a>
         ${breadcrumb}
         <details class="primary-menu">
-          <summary>${Lang.is('en') ? 'Menu' : 'เมนู'}</summary>
+          <summary><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>${Lang.is('en') ? 'Menu' : 'เมนู'}</summary>
           <div class="primary-menu__links">
             <a href="#home" ${view === 'home' ? 'aria-current="page"' : ''}>${t('nav_home')}</a>
             <a href="#explore/all/attractions" ${view === 'explore' && Router.state.categoryId === 'attractions' ? 'aria-current="page"' : ''}>${Lang.is('en') ? 'Attractions' : 'สถานที่ท่องเที่ยว'}</a>
@@ -855,6 +931,8 @@ function _navHTML(view, district = null, category = null, place = null) {
             <a href="#explore/all/accommodations" ${view === 'explore' && Router.state.categoryId === 'accommodations' ? 'aria-current="page"' : ''}>${Lang.is('en') ? 'Stays' : 'ที่พัก'}</a>
             <a href="#map" ${view === 'map' ? 'aria-current="page"' : ''}>${Lang.is('en') ? 'Map' : 'สำรวจแผนที่'}</a>
             <a href="#planner" ${view === 'planner' ? 'aria-current="page"' : ''}>${Lang.is('en') ? 'Plan a trip' : 'วางแผนทริป'}</a>
+            <a href="#wishlist" ${['wishlist','route','budget','passport','concierge','weather','districts'].includes(view) ? 'aria-current="page"' : ''}>${Lang.is('en') ? 'Travel tools' : 'เครื่องมือเที่ยว'}</a>
+            <button type="button" class="nav__music" aria-pressed="false" onclick="document.getElementById('musicToggleBtn').click()">${Lang.is('en') ? 'Background music' : 'เสียงเพลงประกอบ'}</button>
           </div>
         </details>
         ${view !== 'home' ? `
@@ -866,30 +944,29 @@ function _navHTML(view, district = null, category = null, place = null) {
         >
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
         </button>` : ''}
-        <button class="lang-toggle-btn" onclick="Lang.toggle()" title="Switch Language" aria-label="Switch Language">${t('lang_btn')}</button>
+        <div class="nav__utilities">
+          <button class="lang-toggle-btn" onclick="Lang.toggle()" title="Switch Language" aria-label="Switch Language">${t('lang_btn')}</button>
+          <a class="nav__plan" href="#planner">${Lang.is('en') ? 'Plan' : 'จัดทริป'} <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+        </div>
       </div>
     </nav>
   `;
 }
 
 function _footerHTML() {
-  const particles = Array.from({ length: 12 }, (_, i) =>
-    `<span class="footer__particle" style="left:${8 + (i * 7.5) % 90}%;top:${15 + (i * 13) % 70}%;--dur:${4 + (i % 4)}s;--delay:${i * 0.4}s"></span>`
-  ).join('');
-
+  const isEn = Lang.is('en');
   return `
-    <footer class="footer">
-      <div class="footer__particles" aria-hidden="true">${particles}</div>
-      <div class="footer__logo shimmer-text">Nolatalung</div>
-      <p class="footer__tagline">${t('footer_tag')}</p>
-      <nav class="footer-links" aria-label="${Lang.is('en') ? 'Footer' : 'เมนูท้ายหน้า'}"><a href="#explore">${Lang.is('en') ? 'Explore' : 'ค้นหาสถานที่'}</a><a href="#map">${Lang.is('en') ? 'Tourism map' : 'แผนที่ท่องเที่ยว'}</a></nav>
-      <p class="footer-data">${Lang.is('en') ? 'NoLaTalung is a travel guide to Phatthalung. Map coordinate sources appear alongside the mapped places. Saved places and plans are stored in this browser.' : 'NoLaTalung คือคู่มือเที่ยวพัทลุง แหล่งอ้างอิงพิกัดอยู่ข้างรายการในแผนที่ สถานที่และแผนที่บันทึกไว้จะเก็บในเบราว์เซอร์นี้'}</p>
-      <div class="divider-gold" style="max-width:200px;margin:1rem auto">
-        <div class="divider-gold__diamond"></div>
+    <footer class="footer edit-footer">
+      <div class="edit-footer__inner">
+        <div class="edit-footer__lead">
+          <p class="edit-label" lang="en">PHATTHALUNG / SOUTHERN THAILAND</p>
+          <p class="footer__tagline">${isEn ? 'A place worth getting to know slowly.' : 'พัทลุง จังหวัดที่อยากให้คุณค่อย ๆ รู้จัก'}</p>
+        </div>
+        <nav class="footer-links" aria-label="${isEn ? 'Footer' : 'เมนูท้ายหน้า'}"><a href="#explore">${isEn ? 'Explore' : 'ค้นหาสถานที่'}</a><a href="#map">${isEn ? 'Tourism map' : 'แผนที่ท่องเที่ยว'}</a><a href="#planner">${isEn?'Plan a trip':'วางแผนทริป'}</a><a href="#photos">${isEn?'Photo credits':'เครดิตภาพ'}</a></nav>
+        <a class="footer__logo" href="#home" aria-label="${isEn?'NoLaTalung home':'NoLaTalung หน้าแรก'}">NoLaTalung</a>
+        <p class="footer-data">${isEn ? 'Map coordinates are sourced alongside the mapped places. Your saved places and itineraries stay in this browser.' : 'แหล่งอ้างอิงพิกัดอยู่ข้างรายการในแผนที่ สถานที่และแผนที่บันทึกไว้จะเก็บในเบราว์เซอร์นี้'}</p>
+        <p class="footer__copy">${t('footer_copy')}</p>
       </div>
-      <p class="footer__copy">
-        ${t('footer_copy')}
-      </p>
     </footer>
   `;
 }
@@ -911,8 +988,6 @@ const Nav = {
     if (!this._nav) return;
 
     if (this._onScroll) window.removeEventListener('scroll', this._onScroll);
-
-    this._nav.style.transition = 'transform 0.4s ease, background-color 0.4s ease';
 
     const introSection = document.getElementById('introPosters');
     const introHeight = introSection ? introSection.offsetHeight : 0;
@@ -1099,6 +1174,13 @@ document.addEventListener('click', (e) => {
       if (window.SmartTourism) window.SmartTourism.TripPlanner.open();
     } else if (action === 'explore') {
       Router.navigate('explore');
+    } else if (action === 'scroll') {
+      const target = document.querySelector('#introTransition h2');
+      if (target) {
+        target.tabIndex = -1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      }
     }
     return;
   }
@@ -1127,7 +1209,7 @@ document.addEventListener('click', (e) => {
 
 // Keyboard accessibility for cards
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') {
+  if (!e.defaultPrevented && e.target.matches('.district-card, .category-card, .place-card') && (e.key === 'Enter' || e.key === ' ')) {
     const districtCard = e.target.closest('[data-district]');
     const categoryCard = e.target.closest('[data-category]');
     const placeCard = e.target.closest('.place-card');
@@ -1160,16 +1242,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <audio id="bgMusic" src="%E0%B8%94%E0%B8%99%E0%B8%95%E0%B8%A3%E0%B8%A1%E0%B9%82%E0%B8%99%E0%B8%A3%E0%B8%B2%E0%B8%AB%20(%E0%B8%A1%E0%B8%99%E0%B8%95%E0%B8%82%E0%B8%A5%E0%B8%87%E0%B9%81%E0%B8%AB%E0%B8%87%E0%B8%84%E0%B8%A3).mp3" loop preload="none"></audio>
 <audio id="verseMusic" preload="none"></audio>
-<button id="musicToggleBtn" class="paused" aria-label="เปิด/ปิดเสียงเพลง" aria-pressed="false" title="เปิด/ปิดเพลง">
-  <div class="music-waves" aria-hidden="true">
+<button type="button" id="musicToggleBtn" class="paused" aria-label="เสียงเพลงประกอบ" aria-pressed="false" title="เปิดเพลง">
+  <span class="music-waves" aria-hidden="true">
     <span></span><span></span><span></span><span></span><span></span>
-  </div>
+  </span>
 </button>
+<span id="musicStatus" class="music-status" role="status"></span>
 <script>
 (function() {
   const btn = document.getElementById('musicToggleBtn');
   const bgAudio = document.getElementById('bgMusic');
   const verseAudio = document.getElementById('verseMusic');
+  const status = document.getElementById('musicStatus');
+  const phrase=(th,en)=>document.documentElement.lang==='en'?en:th;
 
   bgAudio.volume = 0.40;
   verseAudio.volume = 0.90;
@@ -1209,23 +1294,38 @@ document.addEventListener('DOMContentLoaded', () => {
   function setPlaying() {
     btn.classList.remove('paused');
     btn.setAttribute('aria-pressed', 'true');
-    btn.title = 'ปิดเพลง';
+    window.updateMusicLabels();
   }
   function setPaused() {
     btn.classList.add('paused');
     btn.setAttribute('aria-pressed', 'false');
-    btn.title = 'เปิดเพลง';
+    window.updateMusicLabels();
   }
 
+  window.updateMusicLabels=()=>{
+    btn.setAttribute('aria-label',phrase('เสียงเพลงประกอบ','Background music'));
+    btn.title=btn.getAttribute('aria-pressed')==='true'?phrase('ปิดเพลง','Pause music'):phrase('เปิดเพลง','Play music');
+    document.querySelectorAll('.nav__music').forEach(control => control.setAttribute('aria-pressed',btn.getAttribute('aria-pressed')));
+  };
   setPaused();
 
   btn.addEventListener('click', function(e) {
     e.stopPropagation();
+    const report = message => {
+      const menuStatus = document.querySelector('.mobile-navigation[open] .nav__music-status');
+      status.textContent = menuStatus ? '' : message;
+      if (menuStatus) menuStatus.textContent = message;
+    };
+    report('');
     if (bgAudio.paused) {
       bgAudio.play().then(() => {
         setPlaying();
         if (currentVerseFile && verseAudio.src) verseAudio.play().catch(()=>{});
-      }).catch(() => {});
+      }).catch(() => {
+        if(!bgAudio.paused)return;
+        setPaused();
+        report(phrase('เล่นเพลงไม่ได้ ลองอีกครั้ง','Music could not play. Try again.'));
+      });
     } else {
       bgAudio.pause();
       verseAudio.pause();
