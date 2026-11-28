@@ -124,6 +124,7 @@ button,input,select,textarea { font-family:var(--travel-font); }
 .nav .nav__plan:hover { background:#ffab8f; color:#234656; }
 .nav .primary-menu__links a[aria-current=page],.phatthalung-home .nav:not(.scrolled) .primary-menu__links a[aria-current=page] { color:#a8462d; }
 #introPosters .intro-hero__shade { background:linear-gradient(90deg,#fffefbfa 0%,#fffefbe8 28%,#fffefb99 49%,#fffefb00 77%); }
+#introPosters .intro-poster--hero > .destination-media img { object-position:55% 42%; }
 #introPosters .editorial-title,#introPosters .editorial-title span + span { color:#176184; }
 #introPosters .editorial-eyebrow { color:#a8462d; }
 #introPosters .edit-hero-subtitle { color:#234656; }
