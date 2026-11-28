@@ -1,0 +1,174 @@
+@font-face {
+  font-family: 'Noto Sans Thai';
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(font-vibrant-noto-thai.woff2) format('woff2');
+  unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Noto Sans Thai';
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(font-vibrant-noto-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Noto Sans Thai';
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(font-vibrant-noto-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* NoLaTalung: sunny skies, peach accents and clear Thai typography. */
+:root {
+  --edit-forest:#176b91; --edit-deep:#e4f5ff; --edit-ivory:#fffefb;
+  --edit-sand:#fff0bc; --edit-coral:#ff916f; --edit-ink:#234656;
+  --edit-muted:#496675; --edit-line:#c2e2ef;
+  --navy:#176184; --lagoon:#176b91; --forest:#176b91;
+  --ivory:#fffefb; --paper:#fff; --soft:#eaf7ff;
+  --ink:#234656; --travel-muted:#496675; --line:#c9e4ed; --gold:#c55135;
+  --c-midnight:#fffcf7; --c-charcoal:#edf8f2; --c-surface:#fff;
+  --c-surface-2:#f3faf6; --c-surface-3:#dcefe4; --c-border:#cce1d7;
+  --c-gold:#167869; --c-gold-dark:#16594e; --c-gold-light:#228575;
+  --c-gold-pale:#dcefe4; --c-gold-dim:#16786914; --c-gold-glow:transparent;
+  --c-light:#193f38; --t-primary:#193f38; --t-secondary:#4c675f; --t-muted:#4c675f;
+  --edit-display:'Noto Sans Thai','Leelawadee UI',Tahoma,sans-serif;
+  --edit-accent:var(--edit-display); --travel-font:var(--edit-display);
+  --font-display:var(--edit-display); --font-thai:var(--edit-display);
+  --font-body:var(--edit-display); --font-cute:var(--edit-display);
+  --shadow-card:0 8px 28px #16594e0b; --travel-shadow:0 8px 28px #16594e0b;
+}
+html:lang(th) { --travel-font:var(--edit-display); }
+html,body,#app { background:var(--ivory); }
+body { color:var(--ink); font-family:var(--travel-font); font-size:16px; line-height:1.75; }
+button,input,select,textarea { font-family:var(--travel-font); }
+::selection { background:#ffd4bb; color:#193f38; }
+:is(h1,h2,h3,h4) { font-family:var(--edit-display); letter-spacing:0; }
+:is(button,a,input,select,textarea):focus-visible { outline:3px solid #be4d31; outline-offset:4px; }
+.nav,.nav.scrolled { background:#fffffffa; border-color:var(--line); }
+.nav .nav__logo-th { font-family:var(--edit-display); font-size:1.45rem; font-weight:750; letter-spacing:-.04em; }
+.nav .nav__logo-en { font-size:.72rem; line-height:1.5; }
+.nav .primary-menu__links a { color:var(--navy); font-weight:600; }
+.nav .primary-menu__links a[aria-current=page] { color:var(--edit-coral); text-decoration-color:currentColor; }
+.nav .nav__plan,.nav .nav__plan:hover { background:var(--edit-coral); color:#fff; border-radius:10px; }
+.nav .nav__plan:hover { background:#a83d24; }
+.nav .lang-toggle-btn { color:var(--navy); border-color:#87afa0; }
+.nav .lang-toggle-btn:is(:hover,:focus-visible) { background:var(--edit-forest); color:#fff; }
+.phatthalung-home .nav:not(.scrolled) { background:#103f37ed; border-color:#ffffff30; }
+.phatthalung-home .nav:not(.scrolled) .nav__plan { background:var(--edit-coral); color:#fff; }
+.phatthalung-home .nav:not(.scrolled) .primary-menu__links a[aria-current=page] { color:#ffdbbd; }
+.mobile-navigation { background:#fffdf9; }
+.mobile-navigation .primary-menu__links [aria-current=page] { background:#edf8f2; color:var(--navy); }
+#introPosters .intro-hero__shade { background:linear-gradient(90deg,#103f37e8,#103f379c 45%,#103f371a 82%),linear-gradient(0deg,#103f37ce,transparent 35%); }
+#introPosters .editorial-eyebrow { color:#ffdbbd; font-weight:650; }
+#introPosters .editorial-title { font-family:var(--edit-display); font-size:clamp(3.5rem,8.6vw,7.5rem); font-weight:750; line-height:1.25; letter-spacing:0; color:#fffef9; }
+#introPosters .editorial-title span + span { font-size:.5em; line-height:1.5; letter-spacing:0; }
+#introPosters .edit-hero-subtitle { font-family:var(--edit-display); font-style:normal; font-size:clamp(1rem,1.7vw,1.35rem); line-height:1.65; color:#d8f1e5; }
+#introPosters .intro-hero__ctas .btn-primary { background:var(--edit-coral); color:#fff; border-radius:10px; font-weight:700; min-height:48px; }
+#introPosters .intro-hero__ctas .btn-primary:hover { background:#a83d24; }
+#introPosters .hero-search { padding:4px; background:#fff; border:1px solid #fff; border-radius:12px; }
+#introPosters .hero-search input { color:var(--ink); background:#fff; }
+#introPosters .hero-search input::placeholder { color:#4c675f; }
+#introPosters .hero-search button { background:var(--edit-forest); color:#fff; border-radius:8px; font-weight:650; }
+.phatthalung-home .intro-story { background:#ffead7; border-radius:18px; overflow:hidden; }
+.phatthalung-home .intro-story__copy p { line-height:1.85; }
+.phatthalung-home :is(.intro-story__copy,.home-featured,.edit-stories,.travel-story) h2 { font-weight:700; line-height:1.4; letter-spacing:0; }
+.phatthalung-home .intro-story__copy h2 { font-size:clamp(1.9rem,3.7vw,3.6rem); }
+.home-featured.featured-destinations h2 { font-size:clamp(2rem,4.7vw,4.6rem); }
+.home-featured .editorial-feature img,.edit-plate__photo { border-radius:14px; }
+.home-featured .editorial-feature h3 { font-family:var(--edit-display); font-weight:700; font-size:clamp(1.35rem,2.6vw,2.4rem); line-height:1.5; }
+.home-featured .edit-feature__number { font-family:var(--edit-display); font-style:normal; font-weight:600; color:var(--edit-coral); font-size:clamp(1.5rem,3.3vw,3rem); line-height:1.4; }
+.edit-label,.catalog-kicker { color:var(--edit-coral); font-weight:700; }
+.home-featured .category-tiles a { background:#edf8f2; border-color:#badfce; color:var(--navy); font-weight:600; }
+.home-featured .category-tiles a:is(:hover,:focus-visible) { background:var(--edit-forest); color:#fff; }
+.edit-stories { background:#145b4e; }
+.edit-stories__copy .edit-label { color:#ffdbbd; }
+.edit-plate figcaption span { color:#ffdbbd; font-family:var(--edit-display); font-style:normal; }
+.phatthalung-home .travel-story { background:var(--edit-forest); border-radius:18px; overflow:hidden; }
+.district-card { min-width:0; width:100%; }
+.district-card__name-en { font-family:var(--edit-display); font-style:normal; color:#ffe0bd; font-size:.82rem; line-height:1.6; }
+.district-card__name { font-family:var(--edit-display); line-height:1.5; font-weight:700; }
+.district-card__number { letter-spacing:.15em; }
+.section__title { font-family:var(--edit-display); font-weight:700; line-height:1.45; color:var(--navy); }
+.section__title span { display:inline-block; max-width:100%; overflow-wrap:anywhere; color:var(--edit-coral); background:none; -webkit-text-fill-color:currentColor; }
+.section__eyebrow { color:var(--edit-coral); font-weight:700; }
+.phatthalung-home #districtGrid { background:#edf8f2; border-block:1px solid #d1e8dc; }
+.phatthalung-home .map-pixel-section { background:#f4faf6; }
+.catalog-page h1,.place-hero__title,.category-hero__title,.district-hero__name { font-family:var(--edit-display); font-weight:700; letter-spacing:0; line-height:1.4; }
+.catalog-page h1,.travel-workspace h1,.map-explorer h1 { color:var(--navy); }
+.discovery--catalog .discovery__controls { background:#edf8f2; border:1px solid #d1e8dc; }
+.discovery__chips button[aria-pressed=true] { background:var(--edit-forest); border-color:var(--edit-forest); color:#fff; }
+.discovery__listing strong { color:var(--navy); font-size:1.1rem; font-weight:700; line-height:1.55; }
+.discovery__listing :is(p,small),.featured-destinations small { color:var(--travel-muted); }
+.discovery__filters :is(input,select),.tourism-map-panel :is(input,select),.travel-field :is(input,select,textarea) { border-color:#87afa0; }
+.travel-tabs { background:#e7f4ec; border-color:#cce1d7; }
+.travel-tabs .travel-link[aria-current] { background:var(--edit-forest); color:#fff; }
+.category-tiles a,.tourism-map-results button { background:#e7f4ec; color:var(--navy); }
+.edit-footer.footer { background:var(--edit-deep); }
+.edit-footer .footer__logo { font-family:var(--edit-display); font-style:normal; font-weight:700; font-size:clamp(3rem,10vw,9rem); line-height:1.35; letter-spacing:-.05em; }
+.edit-footer .edit-label { color:#ffdbbd; }
+/* Light surfaces replace the former dark masthead, image veil and story bands. */
+.nav,.nav.scrolled,.phatthalung-home .nav:not(.scrolled) { background:#fffffffa; border-color:#c9e4ed; }
+.phatthalung-home .nav:not(.scrolled) :is(.nav__logo-th,.nav__logo-en,.primary-menu__links a,.primary-menu summary,.lang-toggle-btn) { color:var(--navy); }
+.phatthalung-home .nav:not(.scrolled) .lang-toggle-btn { background:#fff; border-color:#7aa4b5; }
+.nav .nav__plan,.phatthalung-home .nav:not(.scrolled) .nav__plan { background:#ff916f; color:#234656; }
+.nav .nav__plan:hover { background:#ffab8f; color:#234656; }
+.nav .primary-menu__links a[aria-current=page],.phatthalung-home .nav:not(.scrolled) .primary-menu__links a[aria-current=page] { color:#a8462d; }
+#introPosters .intro-hero__shade { background:linear-gradient(90deg,#fffefbfa 0%,#fffefbe8 28%,#fffefb99 49%,#fffefb00 77%); }
+#introPosters .editorial-title,#introPosters .editorial-title span + span { color:#176184; }
+#introPosters .editorial-eyebrow { color:#a8462d; }
+#introPosters .edit-hero-subtitle { color:#234656; }
+#introPosters .intro-hero__ctas .btn-primary { background:#ff916f; color:#234656; }
+#introPosters .intro-hero__ctas .btn-primary:hover { background:#ffab8f; }
+#introPosters .hero-search { border-color:#9fc7d7; box-shadow:0 6px 24px #1761840c; }
+#introPosters .hero-search button { background:#a0e0f5; color:#234656; }
+#introPosters .hero-search input::placeholder { color:#496675; }
+#introPosters .hero-photo-caption { background:#fffefbe8; color:#234656; border-color:#abcdd8; border-radius:8px; padding:8px 62px 8px 10px; }
+#introPosters .hero-photo-caption a,#introPosters .hero-scroll { color:#234656; }
+.edit-label,.catalog-kicker,.section__eyebrow { color:#a8462d; }
+.section__title span,.home-featured .edit-feature__number { color:#a8462d; }
+.phatthalung-home .intro-story { background:#fff0bc; }
+.home-featured .category-tiles a { background:#e5f5ff; border-color:#b8dce9; color:#176184; }
+.edit-stories { background:#e4f5ff; color:#234656; }
+.edit-stories__copy :is(h2,p,a),.edit-plate figcaption { color:#234656; }
+.edit-stories .edit-stories__copy > p:not(.edit-label) { color:#234656; }
+.edit-stories__copy .edit-label,.edit-plate figcaption span { color:#a8462d; }
+.phatthalung-home .travel-story { background:#ffe5d9; color:#234656; }
+.phatthalung-home .travel-story :is(h2,p,a) { color:#234656; }
+.phatthalung-home #districtGrid { background:#fff5d7; border-color:#f0deab; }
+.phatthalung-home .map-pixel-section { background:#edf9ff; }
+.discovery--catalog .discovery__controls { background:#eaf7ff; border-color:#c9e4ed; }
+.discovery__chips button[aria-pressed=true],.travel-tabs .travel-link[aria-current] { background:#b2e5f7; border-color:#88bfd2; color:#234656; }
+.travel-tabs { background:#eaf7ff; border-color:#c9e4ed; }
+.category-tiles a,.tourism-map-results button { background:#eaf7ff; color:#176184; }
+.district-card > .district-card__shade { background:none; }
+.district-card .district-card__info { background:#fffefbf5; padding:16px; transform:none; }
+.district-card .district-card__name,.district-card .district-card__tagline { color:#234656; }
+.district-card .district-card__name-en { color:#176184; text-shadow:none; }
+.district-card .district-card__number { color:#a8462d; text-shadow:none; }
+.district-card .district-card__arrow { color:#176184; background:#fff; border-color:#9fc7d7; }
+.place-hero .place-hero__inner { background:#fffefbf5; border:1px solid #c9e4ed; }
+/* Override the legacy rule that forces white text inside every place heading. */
+.place-hero__inner :is(.place-hero__meta,.place-hero__title,.place-hero__title-en) { color:#234656!important; }
+.place-photo-credit { color:#496675; }
+.edit-footer.footer { background:#e4f5ff; color:#234656; }
+.edit-footer :is(.footer__logo,.footer__tagline,.footer-links a,.footer-data,.footer__copy) { color:#234656; }
+.edit-footer .footer__logo { border-color:#b6d7e5; }
+.edit-footer .edit-label { color:#a8462d; }
+@media(max-width:600px) {
+  #introPosters .intro-hero__shade { background:linear-gradient(0deg,#fffefbfa 0%,#fffefbf2 32%,#fffefbcf 57%,#fffefb33 85%,#fffefb00); }
+  #introPosters .editorial-title { font-size:clamp(3.25rem,13vw,4.6rem); line-height:1.3; }
+  #introPosters .edit-hero-subtitle { font-size:1rem; }
+  .nav .nav__logo-th { font-size:1.2rem; }
+  .nav .nav__logo-en { font-size:.66rem; }
+  .home-featured .editorial-feature h3 { font-size:1.4rem; }
+}
