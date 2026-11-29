@@ -443,7 +443,7 @@
       }
       const ring=el('div','','passport-ring');ring.style.setProperty('--progress',100*visited/Math.max(1,places.length)+'%');
       ring.append(el('strong',visited+' / '+places.length));
-      const coverCopy=el('div');coverCopy.append(el('p','NOLATALUNG / PHATTHALUNG','travel-eyebrow'),el('h2',word('บันทึกการเดินทาง','My Phatthalung Passport')),metrics);
+      const coverCopy=el('div');coverCopy.append(el('p','NORATALUNG / PHATTHALUNG','travel-eyebrow'),el('h2',word('บันทึกการเดินทาง','My Phatthalung Passport')),metrics);
       cover.replaceChildren(coverCopy,ring);
       const latest=[...state.visited].reverse().map(key=>places.find(item=>item.key===key)).filter(Boolean).slice(0,3);
       const recentList=el('ul','','passport-stamps');recentList.append(...latest.map(stamp));
@@ -467,7 +467,7 @@
     reset.append(action(word('ยืนยันการล้าง','Confirm reset'),()=>{const next={...core.read(storage),visited:[],visitDates:{}};if(persist(next,status)){Object.assign(state,next);draw();reset.open=false;reset.querySelector('summary').focus();}}));
     const download=action(word('ส่งออกพาสปอร์ต','Export passport'),()=>{
       const blob=new Blob([JSON.stringify({version:1,visited:state.visited,visitDates:state.visitDates || {}},null,2)],{type:'application/json'});
-      const url=URL.createObjectURL(blob);const anchor=link('',url);anchor.download='nolatalung-passport.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      const url=URL.createObjectURL(blob);const anchor=link('',url);anchor.download='noratalung-passport.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     });
     const toolbar=el('div','','travel-toolbar passport-toolbar');
     const actions=el('div','','travel-actions');

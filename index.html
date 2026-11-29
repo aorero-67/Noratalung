@@ -7,13 +7,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="เที่ยวพัทลุง สำรวจสถานที่ท่องเที่ยว อาหาร วัฒนธรรมโนรา และวางแผนเดินทางตามอำเภอ" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Nolatalung — เที่ยวพัทลุง" />
+  <meta property="og:title" content="Noratalung — เที่ยวพัทลุง" />
   <meta property="og:description" content="สำรวจสถานที่ อาหาร และวัฒนธรรมพัทลุง พร้อมวางแผนเที่ยวในแบบของคุณ" />
   <meta name="twitter:card" content="summary" />
   <link rel="canonical" href="https://nolatalung2.vercel.app/" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"NoLaTalung","url":"https://nolatalung2.vercel.app/","inLanguage":["th","en"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Noratalung","url":"https://nolatalung2.vercel.app/","inLanguage":["th","en"]}</script>
   <meta name="theme-color" content="#f8fafc" />
-  <title>พัทลุง — Tourism Guide</title>
+  <title>พัทลุง — Noratalung</title>
   <link rel="stylesheet" href="style.css?v=102" />
   <link rel="stylesheet" href="smart-tourism.css?v=101" />
   <link rel="stylesheet" href="editorial.css?v=2" />
@@ -32,7 +32,7 @@
   <script src="tourism-map.js?v=2" defer></script>
   <script src="travel-core.js" defer></script>
   <script src="travel-services.js" defer></script>
-  <script src="travel-workspace.js?v=2" defer></script>
+  <script src="travel-workspace.js?v=3" defer></script>
   <script src="smart-tourism.js?v=101"></script>
 </head>
 <body>
@@ -121,7 +121,7 @@ const Lang = {
       place_loc:'ที่ตั้ง', place_hrs:'เวลาเปิด-ปิด', place_cnt:'ติดต่อ',
       place_map:'ดูบนแผนที่', place_back:'ย้อนกลับ',
       footer_tag:'จากเมืองรองสู่เมืองต้องลอง',
-      footer_copy:'© 2025 Nolatalung · มโนราห์ · หนังตะลุง · ทะเลน้อย',
+      footer_copy:'© 2025 Noratalung · มโนราห์ · หนังตะลุง · ทะเลน้อย',
     },
     en: {
       nav_home:'Home', nav_logo_sub:'From Hidden Gem to Must-Visit', lang_btn:'TH',
@@ -143,7 +143,7 @@ const Lang = {
       place_loc:'Location', place_hrs:'Opening Hours', place_cnt:'Contact',
       place_map:'View on Map', place_back:'Go Back',
       footer_tag:'From Hidden Gem to Must-Visit',
-      footer_copy:'© 2025 Nolatalung · Nora · Shadow Puppet · Thale Noi',
+      footer_copy:'© 2025 Noratalung · Nora · Shadow Puppet · Thale Noi',
     }
   },
   t(k){ return (this.dict[this.current]||this.dict.th)[k]||k; },
@@ -257,7 +257,7 @@ const App = {
         const titles = Lang.is('en') ? {explore:'Explore Phatthalung',map:'Tourism map',planner:'Plan your trip'} : {explore:'สำรวจจุดหมายในพัทลุง',map:'แผนที่ท่องเที่ยวพัทลุง',planner:'วางแผนทริปพัทลุง'};
         Object.assign(titles, Lang.is('en') ? {wishlist:'Saved places',route:'Road route planner',budget:'Travel budget',passport:'Travel passport',concierge:'Local travel concierge',weather:'Trip forecast',districts:'District explorer'} : {wishlist:'สถานที่ที่บันทึกไว้',route:'วางเส้นทางถนน',budget:'คำนวณงบเที่ยว',passport:'พาสปอร์ตเที่ยวพัทลุง',concierge:'ผู้ช่วยค้นที่เที่ยว',weather:'พยากรณ์อากาศสำหรับทริป',districts:'สำรวจขอบเขตอำเภอ'});
         const intro = view === 'planner' ? `<div class="planner-intro"><p>${Lang.is('en') ? 'Build a one- to three-day itinerary from guide data. Choose your interests and budget, then arrange the suggested stops.' : 'เลือกวันเดินทาง ความสนใจ และงบ ระบบจะจัดแผน 1–3 วันจากข้อมูลในคู่มือ แล้วคุณปรับจุดแวะได้เอง'}</p><button type="button" class="btn-primary" data-intro-action="plan">${Lang.is('en') ? 'Start planning' : 'เริ่มวางแผน'}</button></div>` : '';
-        this.root.innerHTML = `${_navHTML(view)}<section class="catalog-page" id="catalog-page"><p class="catalog-kicker">NOLATALUNG · TRAVEL GUIDE</p><h1>${titles[view]}</h1>${intro}</section>${_footerHTML()}`;
+        this.root.innerHTML = `${_navHTML(view)}<section class="catalog-page" id="catalog-page"><p class="catalog-kicker">NORATALUNG · TRAVEL GUIDE</p><h1>${titles[view]}</h1>${intro}</section>${_footerHTML()}`;
         break;
       }
       case 'district':
@@ -270,7 +270,7 @@ const App = {
         this.root.innerHTML = Views.place(districtId, categoryId, placeId);
         break;
       case 'photos':
-        this.root.innerHTML = `${_navHTML(view)}<section class="catalog-page photo-credits"><p class="catalog-kicker">NOLATALUNG · PHOTO CREDITS</p><h1>${Lang.is('en')?'Photograph credits':'เครดิตภาพถ่าย'}</h1>${window.DestinationMedia.credits()}
+        this.root.innerHTML = `${_navHTML(view)}<section class="catalog-page photo-credits"><p class="catalog-kicker">NORATALUNG · PHOTO CREDITS</p><h1>${Lang.is('en')?'Photograph credits':'เครดิตภาพถ่าย'}</h1>${window.DestinationMedia.credits()}
           <h2>${Lang.is('en')?'Editorial photography':'ภาพถ่ายประกอบเรื่องเล่า'}</h2>
           <ul class="editorial-photo-credits">
             <li>${Lang.is('en')?'Homepage cover illustration: image supplied by the website owner.':'ภาพประกอบปกหน้าแรก: ภาพที่ผู้ดูแลเว็บไซต์ส่งมา'}</li>
@@ -286,7 +286,7 @@ const App = {
     this._postRender(view);
     window.updateMusicLabels?.();
     const heading = this.root.querySelector('h1')?.textContent.trim().replace(/\s+/g, ' ');
-    document.title = heading ? `${heading} | NoLaTalung` : 'NoLaTalung · Phatthalung';
+    document.title = heading ? `${heading} | Noratalung` : 'Noratalung · Phatthalung';
     const place = view === 'place' ? PHATTHALUNG_DATA.getPlaces(districtId,categoryId).find(item => String(item.id) === String(placeId)) : null;
     const description = (Lang.is('en') ? place?.descriptionEn || place?.description : place?.description) ||
       (Lang.is('en') ? 'Discover destinations, local food and stays in Phatthalung. Browse the map and plan your trip.' : 'ค้นพบสถานที่ท่องเที่ยว ร้านอาหาร และที่พักในพัทลุง พร้อมแผนที่และตัววางแผนเที่ยว');
@@ -919,7 +919,7 @@ function _navHTML(view, district = null, category = null, place = null) {
           onclick="Router.navigate('home'); return false;"
           aria-label="${t('nav_home')}"
         >
-          <span class="nav__logo-th">Nolatalung</span>
+          <span class="nav__logo-th">Noratalung</span>
           <span class="nav__logo-en">${t('nav_logo_sub')}</span>
         </a>
         ${breadcrumb}
@@ -964,7 +964,7 @@ function _footerHTML() {
           <p class="footer__tagline">${isEn ? 'A place worth getting to know slowly.' : 'พัทลุง จังหวัดที่อยากให้คุณค่อย ๆ รู้จัก'}</p>
         </div>
         <nav class="footer-links" aria-label="${isEn ? 'Footer' : 'เมนูท้ายหน้า'}"><a href="#explore">${isEn ? 'Explore' : 'ค้นหาสถานที่'}</a><a href="#map">${isEn ? 'Tourism map' : 'แผนที่ท่องเที่ยว'}</a><a href="#planner">${isEn?'Plan a trip':'วางแผนทริป'}</a><a href="#photos">${isEn?'Photo credits':'เครดิตภาพ'}</a></nav>
-        <a class="footer__logo" href="#home" aria-label="${isEn?'NoLaTalung home':'NoLaTalung หน้าแรก'}">NoLaTalung</a>
+        <a class="footer__logo" href="#home" aria-label="${isEn?'Noratalung home':'Noratalung หน้าแรก'}">Noratalung</a>
         <p class="footer-data">${isEn ? 'Map coordinates are sourced alongside the mapped places. Your saved places and itineraries stay in this browser.' : 'แหล่งอ้างอิงพิกัดอยู่ข้างรายการในแผนที่ สถานที่และแผนที่บันทึกไว้จะเก็บในเบราว์เซอร์นี้'}</p>
         <p class="footer__copy">${t('footer_copy')}</p>
       </div>
